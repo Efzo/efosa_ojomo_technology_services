@@ -200,6 +200,7 @@ test('service creation explicitly publishes or saves a draft, and publication up
     slug: 'new-consulting-capability', title: 'New Consulting Capability', shortDescription: 'A new custom consulting capability.',
     fullDescription: 'Detailed description of a new consulting capability.', targetAudience: 'Business leaders', ctaText: 'Book a call', price: '',
     problemsSolved: ['Inquiries are untracked'], deliverables: ['Support platform setup'], engagementProcess: ['Discover', 'Implement', 'Review'],
+    metaTitle: 'New capability | Services', metaDescription: 'Explore this consulting capability.',
   };
   try {
     const draft = await cms.createService(input);
@@ -207,6 +208,8 @@ test('service creation explicitly publishes or saves a draft, and publication up
     assert.equal(draft.service.isPublished, false);
     assert.deepEqual(draft.service.deliverables, ['Support platform setup']);
     assert.deepEqual(draft.service.engagementProcess, ['Discover', 'Implement', 'Review']);
+    assert.equal(draft.service.metaTitle, input.metaTitle);
+    assert.equal(draft.service.metaDescription, input.metaDescription);
     assert.match(draft.message, /draft/);
     assert.deepEqual(await services.getManagedServices(), []);
     assert.equal(await services.getManagedService(input.slug), undefined);
@@ -216,6 +219,7 @@ test('service creation explicitly publishes or saves a draft, and publication up
     assert.match(live.message, /published/);
     assert.deepEqual((await services.getManagedServices()).map((row) => row.slug), ['another-new-service']);
     assert.equal((await services.getManagedService('another-new-service')).id, live.id);
+    assert.equal((await services.getManagedService('another-new-service')).metaDescription, input.metaDescription);
     assert.equal((await cms.updateService({ ...draft.service, isPublished: true })).success, true);
     assert.equal((await services.getManagedServices()).length, 2);
     assert.equal((await cms.updateService({ ...live.service, isPublished: false })).success, true);

@@ -17,13 +17,64 @@ type Service = {
   problemsSolved: string[]; deliverables: string[]; engagementProcess: string[]; metaTitle: string | null; metaDescription: string | null;
 };
 
-const emptyService = { slug: "", title: "", shortDescription: "", fullDescription: "", targetAudience: "", ctaText: "Book a consultation", price: "", problemsSolved: [] as string[], deliverables: [] as string[], engagementProcess: [] as string[] };
+type NewService = Omit<Service, "id" | "isPublished"> & { price: string };
+const emptyService: NewService = {
+  slug: "", title: "", shortDescription: "", fullDescription: "", targetAudience: "",
+  ctaText: "Book a consultation", price: "", metaTitle: "", metaDescription: "",
+  problemsSolved: [], deliverables: [], engagementProcess: [],
+};
+const serviceListFields = [
+  { key: "problemsSolved", label: "Problems solved" },
+  { key: "deliverables", label: "Deliverables" },
+  { key: "engagementProcess", label: "Engagement process" },
+] as const;
+type ServiceListField = (typeof serviceListFields)[number]["key"];
+type ServiceDetails = Pick<Service, ServiceListField | "metaTitle" | "metaDescription">;
 const createFields = [
   { key: "title", label: "Service title", min: 2, max: 160 },
   { key: "shortDescription", label: "Short description", min: 10, max: 500 },
   { key: "targetAudience", label: "Best fit for", min: 2, max: 500 },
   { key: "ctaText", label: "Button label", min: 2, max: 80 },
 ] as const;
+
+function ServiceDetailsFields({ service, onChange }: {
+  service: ServiceDetails;
+  onChange: (patch: Partial<ServiceDetails>) => void;
+}) {
+  const fieldClass = "mt-2 block w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-platinum";
+  return <div className="space-y-5 border-t border-glass pt-5">
+    <div>
+      <h3 className="font-semibold">Service details</h3>
+      <p className="mt-1 text-sm text-slate-muted">Optional. Enter one item per line.</p>
+    </div>
+    {serviceListFields.map(({ key, label }) => (
+      <label key={key} className="block text-sm text-slate-muted">
+        {label}
+        <textarea rows={3} value={service[key].join("\n")} onChange={(event) => onChange({ [key]: event.target.value.split("\n") })} className={fieldClass} />
+      </label>
+    ))}
+    <div>
+      <h3 className="font-semibold">Search engine details</h3>
+      <p className="mt-1 text-sm text-slate-muted">Optional. Defaults to the service title and short description.</p>
+    </div>
+    <label className="block text-sm text-slate-muted">
+      SEO title
+      <input maxLength={160} value={service.metaTitle ?? ""} onChange={(event) => onChange({ metaTitle: event.target.value })} className={fieldClass} />
+    </label>
+    <label className="block text-sm text-slate-muted">
+      SEO description
+      <textarea rows={2} maxLength={320} value={service.metaDescription ?? ""} onChange={(event) => onChange({ metaDescription: event.target.value })} className={fieldClass} />
+    </label>
+  </div>;
+}
+
+function cleanServiceLists(service: Pick<Service, ServiceListField>) {
+  return {
+    problemsSolved: service.problemsSolved.map((item) => item.trim()).filter(Boolean),
+    deliverables: service.deliverables.map((item) => item.trim()).filter(Boolean),
+    engagementProcess: service.engagementProcess.map((item) => item.trim()).filter(Boolean),
+  };
+}
 
 type ServiceRequest =
   | { operation: "create"; service: typeof emptyService & { isPublished: boolean } }
@@ -66,7 +117,7 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
   const save = async (service: Service) => {
     setPending("update");
     try {
-      const result = await requestService({ operation: "update", service });
+      const result = await requestService({ operation: "update", service: { ...service, ...cleanServiceLists(service) } });
       setMessage(result.message);
     } catch { setMessage("The editor could not confirm the save. Your edits are still here."); }
     finally { setPending(null); }
@@ -76,13 +127,13 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
     setPublishedSlug(null);
     const slug = newService.slug.trim() || suggestedSlug;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      setCreateMessage("In Service URL and optional details, enter a slug with lowercase letters, numbers, and single hyphens.");
+      setCreateMessage("In Service URL and planning price, enter a slug with lowercase letters, numbers, and single hyphens.");
       return;
     }
     setCreateMessage("");
     setPending(isPublished ? "publish" : "draft");
     try {
-      const result = await requestService({ operation: "create", service: { ...newService, slug, isPublished } });
+      const result = await requestService({ operation: "create", service: { ...newService, ...cleanServiceLists(newService), slug, isPublished } });
       setCreateMessage(result.message);
       if (result.success && result.service) {
         const service = result.service;
@@ -146,8 +197,9 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
         ))}
       </div>
       <label className="block text-sm text-slate-muted">Full description<textarea required minLength={10} maxLength={4000} value={newService.fullDescription} onChange={(event) => setNewService((current) => ({ ...current, fullDescription: event.target.value }))} rows={4} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label>
+      <ServiceDetailsFields service={newService} onChange={(patch) => setNewService((current) => ({ ...current, ...patch }))} />
       <details className="rounded-xl border border-glass p-4">
-        <summary className="cursor-pointer text-sm font-semibold">Service URL and optional details</summary>
+        <summary className="cursor-pointer text-sm font-semibold">Service URL and planning price</summary>
         <div className="mt-4 grid gap-5 md:grid-cols-2">
           <label className="text-sm text-slate-muted">Service URL slug
             <input value={newService.slug} placeholder={suggestedSlug || "your-service-name"} onChange={(event) => setNewService((current) => ({ ...current, slug: event.target.value }))} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-platinum" />
@@ -167,7 +219,7 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
     </form>}
     </div>
 
-    {rows.map((service) => <article key={service.id} className="glass-panel space-y-5 p-6">{service.slug === "introductory-discovery-call" && <p className="text-sm text-amber-200">Discovery calls are managed under Engagements &amp; Pricing and booking. This historical record is hidden from service listings; its public URL redirects to /book.</p>}{Object.hasOwn(serviceAliases, service.slug) && <p className="text-sm text-amber-200">Historical service alias. Hidden from public listings; this URL resolves to /services/{serviceAliases[service.slug]}. Edit that current service for public changes.</p>}<p className="text-sm text-slate-muted">{service.isPublished ? "Publication selected: published" : "Publication selected: draft (hidden from the public website)"}. Save changes to apply this setting.</p><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Title<input value={service.title} onChange={(event) => update(service.id, "title", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">CTA label<input value={service.ctaText} onChange={(event) => update(service.id, "ctaText", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div><label className="block text-sm text-slate-muted">Short description<textarea value={service.shortDescription} onChange={(event) => update(service.id, "shortDescription", event.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="block text-sm text-slate-muted">Full description<textarea value={service.fullDescription} onChange={(event) => update(service.id, "fullDescription", event.target.value)} rows={5} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Best fit for<input value={service.targetAudience} onChange={(event) => update(service.id, "targetAudience", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">Planning price<input value={service.price ?? ""} onChange={(event) => update(service.id, "price", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div>{(["problemsSolved", "deliverables", "engagementProcess"] as const).map((field) => <label key={field} className="block text-sm text-slate-muted">{field.replace(/([A-Z])/g, " $1")} (one per line)<textarea className="block w-full mt-2 rounded border border-glass p-3 bg-midnight" value={service[field].join("\n")} onChange={(e) => update(service.id, field, e.target.value.split("\n"))} /></label>)}{(["metaTitle", "metaDescription"] as const).map((field) => <label key={field} className="block text-sm text-slate-muted">{field}<input className="block w-full mt-2 rounded border border-glass p-3 bg-midnight" value={service[field] ?? ""} onChange={(e) => update(service.id, field, e.target.value)} /></label>)}<div className="flex flex-wrap items-center justify-between gap-4"><label className="flex items-center gap-2 text-sm text-slate-muted"><input type="checkbox" checked={service.isPublished} onChange={(event) => update(service.id, "isPublished", event.target.checked)} className="accent-electric" /> Published on public site</label><div className="flex gap-3"><button type="button" onClick={() => setServiceToDelete(service)} className="rounded-full border border-red-400/30 px-5 py-2 text-sm text-red-300">Delete</button><button type="button" disabled={busy} onClick={() => save(service)} className="btn-primary">Save service</button></div></div></article>)}
+    {rows.map((service) => <article key={service.id} className="glass-panel space-y-5 p-6">{service.slug === "introductory-discovery-call" && <p className="text-sm text-amber-200">Discovery calls are managed under Engagements &amp; Pricing and booking. This historical record is hidden from service listings; its public URL redirects to /book.</p>}{Object.hasOwn(serviceAliases, service.slug) && <p className="text-sm text-amber-200">Historical service alias. Hidden from public listings; this URL resolves to /services/{serviceAliases[service.slug]}. Edit that current service for public changes.</p>}<p className="text-sm text-slate-muted">{service.isPublished ? "Publication selected: published" : "Publication selected: draft (hidden from the public website)"}. Save changes to apply this setting.</p><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Title<input value={service.title} onChange={(event) => update(service.id, "title", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">CTA label<input value={service.ctaText} onChange={(event) => update(service.id, "ctaText", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div><label className="block text-sm text-slate-muted">Short description<textarea value={service.shortDescription} onChange={(event) => update(service.id, "shortDescription", event.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="block text-sm text-slate-muted">Full description<textarea value={service.fullDescription} onChange={(event) => update(service.id, "fullDescription", event.target.value)} rows={5} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Best fit for<input value={service.targetAudience} onChange={(event) => update(service.id, "targetAudience", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">Planning price<input value={service.price ?? ""} onChange={(event) => update(service.id, "price", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div><ServiceDetailsFields service={service} onChange={(patch) => setRows((current) => current.map((row) => row.id === service.id ? { ...row, ...patch } : row))} /><div className="flex flex-wrap items-center justify-between gap-4"><label className="flex items-center gap-2 text-sm text-slate-muted"><input type="checkbox" checked={service.isPublished} onChange={(event) => update(service.id, "isPublished", event.target.checked)} className="accent-electric" /> Published on public site</label><div className="flex gap-3"><button type="button" onClick={() => setServiceToDelete(service)} className="rounded-full border border-red-400/30 px-5 py-2 text-sm text-red-300">Delete</button><button type="button" disabled={busy} onClick={() => save(service)} className="btn-primary">Save service</button></div></div></article>)}
     </fieldset>
     {serviceToDelete && (
       <dialog

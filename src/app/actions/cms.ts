@@ -144,6 +144,8 @@ const serviceCreateSchema = z.object({
   ctaText: z.string().trim().min(2).max(80),
   price: z.string().trim().max(80).nullable().optional(),
   isPublished: z.boolean().default(false),
+  metaTitle: z.string().trim().max(160).nullable().optional(),
+  metaDescription: z.string().trim().max(320).nullable().optional(),
   problemsSolved: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
   deliverables: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
   engagementProcess: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
@@ -159,7 +161,12 @@ export async function createService(input: unknown) {
   const actorId = (session?.user as { id?: string } | undefined)?.id;
   try {
     const service = await prisma.$transaction(async (tx) => {
-      const created = await tx.service.create({ data: { ...parsed.data, price: parsed.data.price || null } });
+      const created = await tx.service.create({ data: {
+        ...parsed.data,
+        price: parsed.data.price || null,
+        metaTitle: parsed.data.metaTitle || null,
+        metaDescription: parsed.data.metaDescription || null,
+      } });
       await tx.auditEvent.create({ data: { action: "service.created", target: created.id, actorId: actorId ?? null } });
       return created;
     });

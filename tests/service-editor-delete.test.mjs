@@ -113,6 +113,11 @@ test('Create new service opens a blank form for drafting or publishing', async (
     assert.equal(calls[0]?.isPublished, false);
     assert.equal(form.querySelector('input').value, '');
     await fillService(type, 'Café Website Maintenance');
+    await type('Problems solved', 'Outdated menus');
+    await type('Deliverables', ' Site audit \n\nUpdate plan\n');
+    await type('Engagement process', 'Review\nPlan');
+    await type('SEO title', 'Website maintenance for cafés');
+    await type('SEO description', 'Keep your café website current.');
     await click('Hide new service form');
     assert.equal(document.querySelector('form'), null);
     await click('Create new service');
@@ -120,6 +125,11 @@ test('Create new service opens a blank form for drafting or publishing', async (
     await click('Create & publish');
     assert.equal(calls[1]?.slug, 'cafe-website-maintenance');
     assert.equal(calls[1]?.isPublished, true);
+    assert.deepEqual(calls[1]?.problemsSolved, ['Outdated menus']);
+    assert.deepEqual(calls[1]?.deliverables, ['Site audit', 'Update plan']);
+    assert.deepEqual(calls[1]?.engagementProcess, ['Review', 'Plan']);
+    assert.equal(calls[1]?.metaTitle, 'Website maintenance for cafés');
+    assert.equal(calls[1]?.metaDescription, 'Keep your café website current.');
     assert.equal(document.querySelector('form a').getAttribute('href'), '/services/cafe-website-maintenance');
   });
 });
