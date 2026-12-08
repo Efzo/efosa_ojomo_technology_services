@@ -59,7 +59,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.idleTimeoutMinutes = await getAdminIdleTimeoutMinutes();
         token.role = (user as { role?: string }).role;
@@ -68,7 +68,7 @@ export const authOptions: NextAuthOptions = {
       }
       if (adminSessionExpired(token)) return {};
       // Ignore client-supplied timestamps; an update can only record server time.
-      if (trigger === "update") token.lastActivityAt = Date.now();
+      if (trigger === "update" && session?.activity === true) token.lastActivityAt = Date.now();
       return token;
     },
     async session({ session, token }) {
@@ -77,17 +77,28 @@ export const authOptions: NextAuthOptions = {
         session.expires = new Date(0).toISOString();
         return session;
       }
+      const idleTimeoutMinutes = adminIdleTimeoutMs(token.idleTimeoutMinutes) / 60_000;
+      const idleExpiresAt = (token.lastActivityAt as number) + idleTimeoutMinutes * 60_000;
       if (session.user) {
         const user = session.user as { role?: string; id?: string };
         user.role = token.role as string | undefined;
         user.id = token.sub;
         if (process.env.DEMO_MODE !== "true") {
-          const record = session.user.email ? await prisma.user.findUnique({ where: { email: session.user.email } }).catch(() => null) : null;
-          user.role = record?.role;
-          user.id = record?.id;
+          try {
+            const record = session.user.email ? await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true, role: true } }) : null;
+            if (record) {
+              user.role = record.role;
+              user.id = record.id;
+            } else {
+              delete session.user;
+            }
+          } catch {
+            delete session.user;
+            return { ...session, idleTimeoutMinutes, idleExpiresAt, verificationUnavailable: true };
+          }
         }
       }
-      return { ...session, idleTimeoutMinutes: adminIdleTimeoutMs(token.idleTimeoutMinutes) / 60_000, idleExpiresAt: (token.lastActivityAt as number) + adminIdleTimeoutMs(token.idleTimeoutMinutes) };
+      return { ...session, idleTimeoutMinutes, idleExpiresAt };
     },
   },
   pages: { signIn: "/admin/login" },

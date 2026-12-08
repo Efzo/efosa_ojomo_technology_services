@@ -11,8 +11,15 @@ export async function proxy(request: NextRequest) {
   if (!token) return NextResponse.redirect(new URL("/admin/login", request.url));
   if (adminSessionExpired(token)) return NextResponse.redirect(new URL(`/admin/login?reason=idle&minutes=${adminIdleTimeoutMs(token.idleTimeoutMinutes) / 60_000}`, request.url));
   if (process.env.DEMO_MODE !== "true") {
-    const user = typeof token.email === "string" ? await prisma.user.findUnique({ where: { email: token.email }, select: { id: true } }).catch(() => null) : null;
-    if (!user) return NextResponse.redirect(new URL("/admin/login", request.url));
+    try {
+      const user = typeof token.email === "string" ? await prisma.user.findUnique({ where: { email: token.email }, select: { id: true } }) : null;
+      if (!user) return NextResponse.redirect(new URL("/admin/login", request.url));
+    } catch {
+      return new NextResponse("Unable to verify your admin session right now. Please try again shortly.", {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
   }
   return NextResponse.next();
 }
