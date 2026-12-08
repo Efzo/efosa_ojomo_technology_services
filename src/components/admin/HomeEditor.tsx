@@ -1,13 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, History } from "lucide-react";
 import { homeDefaults, homeSchema, type HomeContent } from "@/lib/home-content";
-import { savePageDraft, publishPage, restorePageVersion } from "@/app/actions/cms";
 
 type Section = HomeContent["sections"][number];
 const inputClass = "block w-full mt-2 p-3 rounded bg-midnight border border-glass";
+const recoveryKey = "ojomo.admin.homepageRecovery";
+const recoveryLifetimeMs = 30 * 60_000;
+
+function readRecovery() {
+  try { return window.sessionStorage.getItem(recoveryKey); }
+  catch { return null; }
+}
+
+// A recovery snapshot is written immediately before a full reload.
+const subscribeToRecovery = () => () => {};
+const serverRecovery = () => null;
+
+type HomepageRequest =
+  | { operation: "save"; content: HomeContent; metaTitle: string; metaDescription: string }
+  | { operation: "publish" }
+  | { operation: "restore"; versionId: string };
+
+async function requestHomepage(input: HomepageRequest) {
+  const response = await fetch("/api/admin/homepage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const result: { success: boolean; message: string; id?: string } = await response.json();
+  if (typeof result?.success !== "boolean" || typeof result.message !== "string") {
+    throw new Error("Unexpected homepage response");
+  }
+  return { ...result, signInRequired: response.status === 401 };
+}
 
 export default function HomeEditor({ page, versions }: {
   page?: { id: string; content: unknown; metaTitle: string | null; metaDescription: string | null };
@@ -20,25 +48,69 @@ export default function HomeEditor({ page, versions }: {
   const [metaDescription, setMetaDescription] = useState(page?.metaDescription ?? homeDefaults.hero.subheadline);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reloadAvailable, setReloadAvailable] = useState(false);
+  const [recoveryDismissed, setRecoveryDismissed] = useState(false);
+  const savedRecovery = useSyncExternalStore(subscribeToRecovery, readRecovery, serverRecovery);
   const router = useRouter();
 
+  function reloadEditor() {
+    try {
+      window.sessionStorage.setItem(recoveryKey, JSON.stringify({ content, metaTitle, metaDescription, expiresAt: Date.now() + recoveryLifetimeMs }));
+    } catch {
+      setMessage("This browser could not hold a copy of your edits. Copy the changed fields before reloading.");
+      return;
+    }
+    window.location.reload();
+  }
+
+  function restoreEdits() {
+    try {
+      const snapshot = JSON.parse(savedRecovery ?? "null");
+      const recovered = homeSchema.safeParse(snapshot?.content);
+      if (!recovered.success || !(snapshot.expiresAt > Date.now()) || typeof snapshot.metaTitle !== "string" || typeof snapshot.metaDescription !== "string") {
+        setMessage("The browser copy of your edits has expired or could not be read.");
+      } else {
+        setContent(recovered.data);
+        setMetaTitle(snapshot.metaTitle);
+        setMetaDescription(snapshot.metaDescription);
+        setMessage("Unsaved edits restored. Save a draft to keep them.");
+      }
+      window.sessionStorage.removeItem(recoveryKey);
+    } catch {
+      setMessage("The browser copy of your edits could not be read.");
+    } finally {
+      setRecoveryDismissed(true);
+    }
+  }
+
   async function save(publish: boolean, preview = false) {
+    setReloadAvailable(false);
     const validation = homeSchema.safeParse(content);
     if (!validation.success) {
       setMessage(validation.error.issues.map((issue) => `${issue.path.join(" / ")}: ${issue.message}`).join("; "));
       return;
     }
     setBusy(true);
+    let draftSaved = false;
     try {
-      const result = await savePageDraft({ id, slug: "home", title: "Homepage", content: validation.data, metaTitle, metaDescription });
+      const result = await requestHomepage({ operation: "save", content: validation.data, metaTitle, metaDescription });
       setMessage(result.message);
+      setReloadAvailable(result.signInRequired);
       if (result.success && result.id) {
+        draftSaved = true;
         setId(result.id);
-        if (publish) setMessage((await publishPage(result.id)).message);
+        if (publish) {
+          const publication = await requestHomepage({ operation: "publish" });
+          setMessage(publication.success ? publication.message : `Draft saved. ${publication.message}`);
+          setReloadAvailable(publication.signInRequired);
+        }
         if (preview) { window.location.assign(new URL("/api/admin/preview?slug=home", window.location.origin).href); return; }
         router.refresh();
       }
-    } catch { setMessage("The homepage could not be saved. Please try again."); }
+    } catch {
+      setMessage(draftSaved ? "Draft saved. Publishing could not be confirmed." : "The editor could not confirm the save. Your edits are still here.");
+      setReloadAvailable(true);
+    }
     finally { setBusy(false); }
   }
 
@@ -57,6 +129,7 @@ export default function HomeEditor({ page, versions }: {
   return <div className="space-y-6">
     <h1 className="text-3xl font-bold">Edit Homepage</h1>
     <p className="text-slate-muted">Edit sections, FAQs, links, and metadata. Drafts stay private until published.</p>
+    {savedRecovery && !recoveryDismissed && <button className="btn-secondary" disabled={busy} onClick={restoreEdits}>Restore unsaved homepage edits</button>}
     <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Managed technology business model</h2><p className="text-slate-muted">Load the new positioning, four service pillars, business-owner and founder paths, and ongoing-care FAQs into this form. Review and preview before publishing.</p><button className="btn-secondary" disabled={busy} onClick={() => { if (confirm("Replace this form with the managed technology homepage template? Published content stays unchanged until you publish.")) { setContent(structuredClone(homeDefaults)); setMetaTitle("Your Technology Partner"); setMetaDescription(homeDefaults.hero.subheadline); setMessage("Business model template loaded. Review, save a draft, or preview before publishing."); } }}>Review business model homepage</button></section>
     <label className="block">SEO title<input className={inputClass} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} /></label>
     <label className="block">SEO description<textarea className={inputClass} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} /></label>
@@ -87,6 +160,7 @@ export default function HomeEditor({ page, versions }: {
       <button className="btn-secondary" onClick={() => setContent({ ...content, faq: { ...content.faq, items: [...content.faq.items, { q: "", a: "" }] } })}>Add question</button>
     </section>
     <p role="status">{message}</p>
+    {reloadAvailable && <button className="btn-secondary" disabled={busy} onClick={reloadEditor}>Reload editor and keep edits</button>}
     <div className="flex gap-4"><button disabled={busy} onClick={() => save(false)} className="btn-secondary">Save draft</button><button disabled={busy} onClick={() => save(false, true)} className="btn-secondary">Save & Preview</button><button disabled={busy} onClick={() => save(true)} className="btn-primary">Save and publish</button></div>
     <details className="group glass-panel overflow-hidden">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
@@ -103,7 +177,7 @@ export default function HomeEditor({ page, versions }: {
             <button type="button" className="btn-secondary text-sm" disabled={busy || !id} aria-label={`Restore version ${version.version} as a draft`} onClick={async () => {
               if (!id || !confirm(`Restore version ${version.version} as a new draft? This replaces any unsaved edits. Your published homepage stays unchanged until you publish.`)) return;
               setBusy(true);
-              try { const result = await restorePageVersion(id, version.id); setMessage(result.message); if (result.success) window.location.reload(); }
+              try { const result = await requestHomepage({ operation: "restore", versionId: version.id }); setMessage(result.message); if (result.success) window.location.reload(); }
               catch { setMessage("The version could not be restored."); }
               finally { setBusy(false); }
             }}>Restore as draft</button>

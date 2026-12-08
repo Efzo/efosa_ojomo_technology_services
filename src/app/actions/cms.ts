@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth";
+import { revalidatePath as revalidateRoute, revalidateTag } from "next/cache";
 import { sendPasswordReset, applyPasswordReset } from "@/lib/password-reset";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
@@ -9,7 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { consumeDemoResetToken, createDemoResetToken, setDemoPassword } from "@/lib/demo-password";
 import { footerSettingDefaults, setDemoSiteSetting } from "@/lib/site-settings";
 import { sanitizeRichText } from "@/lib/rich-text";
-import { revalidatePublicPath as revalidatePath } from "@/lib/public-cache";
+import { PUBLIC_CONTENT_TAG, revalidatePublicPath as revalidatePath } from "@/lib/public-cache";
 import { blogOptionsSchema, blogOptionsKey, blogImageUrlSchema } from "@/lib/blog-options";
 import { homeSchema } from "@/lib/home-content";
 import { caseDetailsSchema, screenshotUrlSchema } from "@/lib/case-details";
@@ -95,7 +96,9 @@ export async function publishPage(pageId: string) {
   } else {
     await prisma.page.update({ where: { id: pageId }, data: { status: "PUBLISHED", isPublished: true, publishedAt: new Date() } });
   }
-  revalidatePath("/", "layout");
+  // Publication also runs through the homepage Route Handler.
+  revalidateTag(PUBLIC_CONTENT_TAG, { expire: 0 });
+  revalidateRoute("/", "layout");
   await audit("page.published", pageId);
   return { success: true, message: "Page published." };
 }
