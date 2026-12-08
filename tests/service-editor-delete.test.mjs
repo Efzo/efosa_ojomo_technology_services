@@ -71,6 +71,7 @@ test('deleting a service requires confirmation and keeps failures in the dialog'
       : { success: true, message: 'Service deleted.' };
   } };
   await withServiceEditor({ services: [service], actions }, async ({ click }) => {
+    await act(async () => document.querySelector('summary').click());
     await click('Delete');
     assert.match(document.querySelector('dialog[open]').textContent, /Test service/);
     await click('Cancel');
@@ -85,6 +86,29 @@ test('deleting a service requires confirmation and keeps failures in the dialog'
     assert.equal(document.querySelector('dialog'), null);
     assert.equal(document.querySelector('[role="status"]').textContent, 'Service deleted.');
     assert.ok(![...document.querySelectorAll('button')].some((button) => button.textContent === 'Delete'));
+  });
+});
+
+test('saved services can be collapsed and show save results beside their own controls', async () => {
+  const service = { ...serviceFields, id: 'service-1', price: null, isPublished: true, metaTitle: null, metaDescription: null };
+  const actions = { updateService: async () => ({ success: true, message: 'Service saved.' }) };
+  await withServiceEditor({ services: [service], actions }, async ({ click }) => {
+    const card = document.querySelector('details');
+    const summary = card.querySelector('summary');
+    assert.equal(card.open, false);
+    assert.equal(summary.textContent, service.title);
+
+    await act(async () => summary.click());
+    assert.equal(card.open, true);
+    await click('Save service');
+    assert.equal(card.querySelector('[role="status"]').textContent, 'Saved successfully.');
+
+    await click('Collapse');
+    assert.equal(card.open, false);
+    assert.match(summary.textContent, /Saved/);
+    assert.equal(document.activeElement, summary);
+    await click('Create new service');
+    assert.ok(document.querySelector('form'));
   });
 });
 

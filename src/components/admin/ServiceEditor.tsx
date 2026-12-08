@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { serviceAliases } from "@/data/services";
 
 type Service = {
@@ -81,6 +81,8 @@ type ServiceRequest =
   | { operation: "update"; service: Service }
   | { operation: "delete"; id: string };
 
+type SaveFeedback = { status: "saving" | "success" | "error"; message: string };
+
 async function requestService(input: ServiceRequest) {
   const response = await fetch("/api/admin/services", {
     method: "POST",
@@ -101,6 +103,7 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [message, setMessage] = useState("");
   const [createMessage, setCreateMessage] = useState("");
+  const [saveFeedback, setSaveFeedback] = useState<Partial<Record<string, SaveFeedback>>>({});
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const [pending, setPending] = useState<"draft" | "publish" | "update" | "delete" | null>(null);
   const busy = pending !== null;
@@ -116,10 +119,21 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
 
   const save = async (service: Service) => {
     setPending("update");
+    setSaveFeedback((current) => ({ ...current, [service.id]: { status: "saving", message: "Saving service…" } }));
     try {
       const result = await requestService({ operation: "update", service: { ...service, ...cleanServiceLists(service) } });
-      setMessage(result.message);
-    } catch { setMessage("The editor could not confirm the save. Your edits are still here."); }
+      setSaveFeedback((current) => ({
+        ...current,
+        [service.id]: result.success
+          ? { status: "success", message: "Saved successfully." }
+          : { status: "error", message: result.message },
+      }));
+    } catch {
+      setSaveFeedback((current) => ({
+        ...current,
+        [service.id]: { status: "error", message: "The editor could not confirm the save. Your edits are still here." },
+      }));
+    }
     finally { setPending(null); }
   };
 
@@ -169,7 +183,10 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
     finally { setPending(null); }
   };
 
-  const update = (id: string, field: keyof Service, value: string | boolean | string[]) => setRows((current) => current.map((service) => service.id === id ? { ...service, [field]: value } : service));
+  function update(id: string, patch: Partial<Service>) {
+    setRows((current) => current.map((service) => service.id === id ? { ...service, ...patch } : service));
+    if (saveFeedback[id]) setSaveFeedback((current) => ({ ...current, [id]: undefined }));
+  }
 
   return <div className="space-y-6">
     <p role="status" aria-live="polite" className="text-sm text-cyan-ai">{message}</p>
@@ -219,7 +236,63 @@ export default function ServiceEditor({ services }: { services: Service[] }) {
     </form>}
     </div>
 
-    {rows.map((service) => <article key={service.id} className="glass-panel space-y-5 p-6">{service.slug === "introductory-discovery-call" && <p className="text-sm text-amber-200">Discovery calls are managed under Engagements &amp; Pricing and booking. This historical record is hidden from service listings; its public URL redirects to /book.</p>}{Object.hasOwn(serviceAliases, service.slug) && <p className="text-sm text-amber-200">Historical service alias. Hidden from public listings; this URL resolves to /services/{serviceAliases[service.slug]}. Edit that current service for public changes.</p>}<p className="text-sm text-slate-muted">{service.isPublished ? "Publication selected: published" : "Publication selected: draft (hidden from the public website)"}. Save changes to apply this setting.</p><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Title<input value={service.title} onChange={(event) => update(service.id, "title", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">CTA label<input value={service.ctaText} onChange={(event) => update(service.id, "ctaText", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div><label className="block text-sm text-slate-muted">Short description<textarea value={service.shortDescription} onChange={(event) => update(service.id, "shortDescription", event.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="block text-sm text-slate-muted">Full description<textarea value={service.fullDescription} onChange={(event) => update(service.id, "fullDescription", event.target.value)} rows={5} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><div className="grid gap-5 md:grid-cols-2"><label className="text-sm text-slate-muted">Best fit for<input value={service.targetAudience} onChange={(event) => update(service.id, "targetAudience", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label><label className="text-sm text-slate-muted">Planning price<input value={service.price ?? ""} onChange={(event) => update(service.id, "price", event.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" /></label></div><ServiceDetailsFields service={service} onChange={(patch) => setRows((current) => current.map((row) => row.id === service.id ? { ...row, ...patch } : row))} /><div className="flex flex-wrap items-center justify-between gap-4"><label className="flex items-center gap-2 text-sm text-slate-muted"><input type="checkbox" checked={service.isPublished} onChange={(event) => update(service.id, "isPublished", event.target.checked)} className="accent-electric" /> Published on public site</label><div className="flex gap-3"><button type="button" onClick={() => setServiceToDelete(service)} className="rounded-full border border-red-400/30 px-5 py-2 text-sm text-red-300">Delete</button><button type="button" disabled={busy} onClick={() => save(service)} className="btn-primary">Save service</button></div></div></article>)}
+    {rows.map((service) => {
+      const feedback = saveFeedback[service.id];
+      return (
+        <details key={service.id} className="group glass-panel scroll-mt-24">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-none p-5 text-left [&::-webkit-details-marker]:hidden">
+            <ChevronDown aria-hidden="true" className="size-5 shrink-0 -rotate-90 text-slate-muted transition-transform group-open:rotate-0" />
+            <span className="min-w-0 flex-1 break-words font-semibold">{service.title}</span>
+            {feedback?.status === "success" && <span className="inline-flex items-center gap-1.5 text-sm text-emerald-300"><Check aria-hidden="true" className="size-4" />Saved</span>}
+          </summary>
+          <div className="space-y-5 border-t border-glass p-5 sm:p-6">
+            {service.slug === "introductory-discovery-call" && <p className="text-sm text-amber-200">Discovery calls are managed under Engagements &amp; Pricing and booking. This historical record is hidden from service listings; its public URL redirects to /book.</p>}
+            {Object.hasOwn(serviceAliases, service.slug) && <p className="text-sm text-amber-200">Historical service alias. Hidden from public listings; this URL resolves to /services/{serviceAliases[service.slug]}. Edit that current service for public changes.</p>}
+            <p className="text-sm text-slate-muted">{service.isPublished ? "Publication selected: published" : "Publication selected: draft (hidden from the public website)"}. Save changes to apply this setting.</p>
+            <div className="grid gap-5 md:grid-cols-2">
+              <label className="text-sm text-slate-muted">Title
+                <input value={service.title} onChange={(event) => update(service.id, { title: event.target.value })} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+              </label>
+              <label className="text-sm text-slate-muted">CTA label
+                <input value={service.ctaText} onChange={(event) => update(service.id, { ctaText: event.target.value })} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+              </label>
+            </div>
+            <label className="block text-sm text-slate-muted">Short description
+              <textarea value={service.shortDescription} onChange={(event) => update(service.id, { shortDescription: event.target.value })} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            </label>
+            <label className="block text-sm text-slate-muted">Full description
+              <textarea value={service.fullDescription} onChange={(event) => update(service.id, { fullDescription: event.target.value })} rows={5} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            </label>
+            <div className="grid gap-5 md:grid-cols-2">
+              <label className="text-sm text-slate-muted">Best fit for
+                <input value={service.targetAudience} onChange={(event) => update(service.id, { targetAudience: event.target.value })} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+              </label>
+              <label className="text-sm text-slate-muted">Planning price
+                <input value={service.price ?? ""} onChange={(event) => update(service.id, { price: event.target.value })} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+              </label>
+            </div>
+            <ServiceDetailsFields service={service} onChange={(patch) => update(service.id, patch)} />
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <label className="flex items-center gap-2 text-sm text-slate-muted">
+                <input type="checkbox" checked={service.isPublished} onChange={(event) => update(service.id, { isPublished: event.target.checked })} className="accent-electric" /> Published on public site
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <p role="status" className={`text-sm empty:hidden ${feedback?.status === "error" ? "text-red-300" : "text-emerald-300"}`}>{feedback?.message}</p>
+                <button type="button" onClick={(event) => {
+                  const card = event.currentTarget.closest("details");
+                  if (card) {
+                    card.open = false;
+                    card.querySelector("summary")?.focus();
+                  }
+                }} className="btn-secondary">Collapse</button>
+                <button type="button" onClick={() => setServiceToDelete(service)} className="rounded-full border border-red-400/30 px-5 py-2 text-sm text-red-300">Delete</button>
+                <button type="button" onClick={() => save(service)} className="btn-primary">{feedback?.status === "saving" ? "Saving…" : "Save service"}</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      );
+    })}
     </fieldset>
     {serviceToDelete && (
       <dialog
