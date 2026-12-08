@@ -117,11 +117,10 @@ export async function restorePageVersion(pageId: string, versionId: string) {
 }
 
 function refreshServicePages(slug: string) {
-  revalidatePath("/services");
-  revalidatePath(`/services/${slug}`);
-  revalidatePath("/");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/admin/services");
+  revalidateTag(PUBLIC_CONTENT_TAG, { expire: 0 });
+  for (const path of ["/services", `/services/${slug}`, "/", "/sitemap.xml", "/admin/services"]) {
+    revalidateRoute(path);
+  }
 }
 
 export async function updateService(input: unknown) {
@@ -151,18 +150,26 @@ const serviceCreateSchema = z.object({
 });
 
 export async function createService(input: unknown) {
-  await requireRole(["OWNER", "EDITOR"]);
+  const { session } = await requireRole(["OWNER", "EDITOR"]);
   if (!dbReady()) return { success: false, message: "Connect PostgreSQL before creating services." };
   const parsed = serviceCreateSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Service data is invalid." };
   if (Object.hasOwn(serviceAliases, parsed.data.slug)) return { success: false, message: "That slug is reserved for a historical service URL. Choose a different slug for your new service." };
+  if (parsed.data.slug === "introductory-discovery-call") return { success: false, message: "That URL is reserved for booking. Manage discovery calls under Engagements & Pricing." };
+  const actorId = (session?.user as { id?: string } | undefined)?.id;
   try {
-    const service = await prisma.service.create({ data: { ...parsed.data, price: parsed.data.price || null } });
-    await audit("service.created", service.id);
+    const service = await prisma.$transaction(async (tx) => {
+      const created = await tx.service.create({ data: { ...parsed.data, price: parsed.data.price || null } });
+      await tx.auditEvent.create({ data: { action: "service.created", target: created.id, actorId: actorId ?? null } });
+      return created;
+    });
     refreshServicePages(service.slug);
     return { success: true, id: service.id, service, message: service.isPublished ? "Service created and published. It is visible on /services." : "Service created as a draft. Publish it below when it is ready to appear on the public website." };
-  } catch {
-    return { success: false, message: "The service could not be created. Slugs must be unique." };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { success: false, message: "A service already uses this URL. Check the service list before trying again, or choose a different slug for a separate service." };
+    }
+    return { success: false, message: "The service creation could not be confirmed. Check the service list before trying again." };
   }
 }
 

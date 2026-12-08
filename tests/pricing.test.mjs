@@ -169,7 +169,7 @@ test('contact choices match published pricing offers, preselect requested offers
 test('service creation explicitly publishes or saves a draft, and publication updates the public list and detail', async () => {
   const original = { ...process.env };
   Object.assign(process.env, { DEMO_MODE: 'false', DATABASE_URL: 'postgresql://test' });
-  const rows = []; const refreshed = []; let role = 'OWNER';
+  const rows = []; const refreshed = []; const expired = []; let role = 'OWNER';
   const prisma = {
     user: { findUnique: async () => ({ role }) },
     service: {
@@ -181,14 +181,20 @@ test('service creation explicitly publishes or saves a draft, and publication up
       findMany: async () => rows,
     },
     auditEvent: { create: async () => ({}) },
+    $transaction: (callback) => callback(prisma),
   };
   const cms = load('src/app/actions/cms.ts', {
     'next-auth': { getServerSession: async () => ({ user: { email: 'owner@example.com', role } }) },
     '@/lib/password-reset': {}, '@/lib/auth': {}, '@/lib/prisma': { prisma }, '@/lib/demo-password': {},
-    '@/lib/site-settings': {}, '@/lib/rich-text': {}, 'next/cache': { revalidatePath: (path) => refreshed.push(path) },
+    '@/lib/site-settings': {}, '@/lib/rich-text': {}, 'next/cache': { revalidatePath: (path) => refreshed.push(path), revalidateTag: (...args) => expired.push(args) },
+    '@/lib/public-cache': { PUBLIC_CONTENT_TAG: 'published-content-v1' },
     '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': {},
     '@/lib/page-content-schema': {}, '@/data/consulting.json': consulting, '@/data/services': serviceData, '@/data/pricing': pricing,
   });
+  const api = load('src/app/api/admin/services/route.ts', { '@/app/actions/cms': cms });
+  const send = async (operation, service, origin = 'https://example.com') => api.POST(new Request('https://example.com/api/admin/services', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ operation, service }),
+  }));
   const services = load('src/lib/services.ts', { '@/data/services': serviceData, '@/lib/prisma': { prisma } });
   const input = {
     slug: 'new-consulting-capability', title: 'New Consulting Capability', shortDescription: 'A new custom consulting capability.',
@@ -204,7 +210,8 @@ test('service creation explicitly publishes or saves a draft, and publication up
     assert.match(draft.message, /draft/);
     assert.deepEqual(await services.getManagedServices(), []);
     assert.equal(await services.getManagedService(input.slug), undefined);
-    const live = await cms.createService({ ...input, slug: 'another-new-service', isPublished: true });
+    assert.equal((await send('create', input, 'https://another.example.com')).status, 403);
+    const live = await (await send('create', { ...input, slug: 'another-new-service', isPublished: true })).json();
     assert.equal(live.service.isPublished, true);
     assert.match(live.message, /published/);
     assert.deepEqual((await services.getManagedServices()).map((row) => row.slug), ['another-new-service']);
@@ -214,10 +221,12 @@ test('service creation explicitly publishes or saves a draft, and publication up
     assert.equal((await cms.updateService({ ...live.service, isPublished: false })).success, true);
     assert.equal(await services.getManagedService('another-new-service'), undefined);
     for (const path of ['/services', '/services/new-consulting-capability', '/services/another-new-service', '/', '/sitemap.xml', '/admin/services']) assert.ok(refreshed.includes(path), path);
+    assert.ok(expired.some(([tag, options]) => tag === 'published-content-v1' && options.expire === 0));
     const count = rows.length;
     assert.equal((await cms.createService({ ...input, slug: 'ai-strategy', isPublished: true })).success, false);
     role = 'VIEWER';
     await assert.rejects(cms.createService({ ...input, isPublished: true }), /Unauthorized/);
+    assert.equal((await send('create', { ...input, isPublished: true })).status, 403);
     assert.equal(rows.length, count);
   } finally { process.env = original; }
 });
