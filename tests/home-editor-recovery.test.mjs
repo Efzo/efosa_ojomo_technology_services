@@ -97,8 +97,8 @@ test('homepage mutations require a same-origin request and an editing role', asy
       publishPage: async (id) => { operations.push(id); return { success: true }; },
     },
   });
-  const send = (body, from = origin) => POST(new Request(`${origin}/api/admin/homepage`, {
-    method: 'POST', headers: { origin: from, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  const send = (body, from = origin) => POST(new Request('https://internal.example.net/api/admin/homepage', {
+    method: 'POST', headers: { origin: from, host: 'example.com', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }));
   const draft = { operation: 'save', content: content.homeDefaults, metaTitle: 'Homepage', metaDescription: 'Description', id: 'another-page', slug: 'other' };
   assert.equal((await send(draft, 'https://other.example.com')).status, 403);

@@ -21,7 +21,10 @@ function failure(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  const url = new URL(request.url);
+  // Next.js may normalize the hostname in request.url, including on localhost.
+  const host = request.headers.get("host") ?? url.host;
+  if (request.headers.get("origin") !== `${url.protocol}//${host}`) {
     return failure("Open the homepage editor directly before saving.", 403);
   }
   if (request.headers.get("content-type")?.split(";")[0]?.trim() !== "application/json") {
