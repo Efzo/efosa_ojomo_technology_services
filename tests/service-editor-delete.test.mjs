@@ -8,7 +8,7 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 
-async function withServiceEditor({ services, templates = [], actions }, run) {
+async function withServiceEditor({ services, actions }, run) {
   const dom = new JSDOM('<div id="root"></div>');
   const previous = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
@@ -16,7 +16,7 @@ async function withServiceEditor({ services, templates = [], actions }, run) {
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
   const mocks = {
-    '@/data/services': { serviceAliases: {}, services: templates },
+    '@/data/services': { serviceAliases: {} },
   };
   const fetch = async (url, options) => {
     assert.equal(url, '/api/admin/services');
@@ -38,7 +38,16 @@ async function withServiceEditor({ services, templates = [], actions }, run) {
   };
   try {
     await act(async () => root.render(createElement(exports.default, { services })));
-    await run({ click, window: dom.window });
+    const type = async (label, value) => {
+      const field = [...document.querySelectorAll('form label')].find((item) => item.textContent.startsWith(label));
+      assert.ok(field, label);
+      const input = field.querySelector('input, textarea');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
+        input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+      });
+    };
+    await run({ click, type });
   } finally {
     await act(async () => root.unmount());
     dom.window.close();
@@ -46,14 +55,14 @@ async function withServiceEditor({ services, templates = [], actions }, run) {
   }
 }
 
-const template = {
+const serviceFields = {
   slug: 'test-service', title: 'Test service', shortDescription: 'A service summary',
   fullDescription: 'A detailed service description', targetAudience: 'Business owners', ctaText: 'Contact',
   problemsSolved: [], deliverables: [], engagementProcess: [],
 };
 
 test('deleting a service requires confirmation and keeps failures in the dialog', async () => {
-  const service = { ...template, id: 'service-1', price: null, isPublished: true, metaTitle: null, metaDescription: null };
+  const service = { ...serviceFields, id: 'service-1', price: null, isPublished: true, metaTitle: null, metaDescription: null };
   const calls = [];
   const actions = { deleteService: async (id) => {
     calls.push(id);
@@ -79,72 +88,51 @@ test('deleting a service requires confirmation and keeps failures in the dialog'
   });
 });
 
-test('manual service entry stays independent of optional templates', async () => {
+async function fillService(type, title) {
+  await type('Service title', title);
+  await type('Short description', 'Website design for independent cafes.');
+  await type('Best fit for', 'Cafe owners');
+  await type('Full description', 'Design and build a site around your cafe and menu.');
+}
+
+test('Create new service opens a blank form for drafting or publishing', async () => {
   const calls = [];
   const actions = { createService: async (input) => {
     calls.push(input);
     return { success: true, message: 'Service saved.', service: { ...input, id: `new-service-${calls.length}`, metaTitle: null, metaDescription: null } };
   } };
-  await withServiceEditor({ services: [], templates: [template], actions }, async ({ click, window }) => {
+  await withServiceEditor({ services: [], actions }, async ({ click, type }) => {
+    assert.equal(document.querySelector('form'), null);
+    await click('Create new service');
     const form = document.querySelector('form');
-    const field = (label) => [...form.querySelectorAll('label')].find((item) => item.textContent.startsWith(label)).querySelector('input, textarea');
-    const type = async (label, value) => {
-      const input = field(label);
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
-        input.dispatchEvent(new window.Event('input', { bubbles: true }));
-      });
-    };
-    const chooseTemplate = async () => {
-      const select = form.querySelector('select');
-      await act(async () => {
-        select.value = template.slug;
-        select.dispatchEvent(new window.Event('change', { bubbles: true }));
-      });
-    };
-    assert.equal(field('Service title').value, '');
-    await type('Service title', 'Café Website Design');
-    await type('Short description', 'Website design for independent cafes.');
-    await type('Best fit for', 'Cafe owners');
-    await type('Full description', 'Design and build a site around your cafe and menu.');
-    await chooseTemplate();
-    assert.match(document.querySelector('dialog[open]').textContent, /Load service template/);
-    await click('Cancel');
-    assert.equal(field('Service title').value, 'Café Website Design');
+    assert.equal(form.querySelector('input').value, '');
+    assert.equal(form.querySelector('select'), null);
+    await fillService(type, 'Café Website Design');
     await click('Save draft');
     assert.equal(calls[0]?.slug, 'cafe-website-design');
     assert.equal(calls[0]?.isPublished, false);
-
-    await chooseTemplate();
-    assert.equal(document.querySelector('dialog'), null);
-    assert.equal(field('Service title').value, template.title);
-    assert.match(form.querySelector('[role="status"]').textContent, /template loaded/);
-    assert.equal(calls.length, 1);
-
-    await type('Service title', 'Edited template title');
-    await chooseTemplate();
-    await click('Load template');
-    assert.equal(field('Service title').value, template.title);
-    assert.equal(calls.length, 1);
+    assert.equal(form.querySelector('input').value, '');
+    await fillService(type, 'Café Website Maintenance');
+    await click('Hide new service form');
+    assert.equal(document.querySelector('form'), null);
+    await click('Create new service');
+    assert.equal(document.querySelector('form input').value, 'Café Website Maintenance');
     await click('Create & publish');
-    assert.equal(calls[1]?.slug, template.slug);
+    assert.equal(calls[1]?.slug, 'cafe-website-maintenance');
     assert.equal(calls[1]?.isPublished, true);
-    assert.equal(form.querySelector('a').getAttribute('href'), '/services/test-service');
+    assert.equal(document.querySelector('form a').getAttribute('href'), '/services/cafe-website-maintenance');
   });
 });
 
 test('a failed create request restores the buttons and keeps the filled service form', async () => {
   const actions = { createService: async () => { throw new DOMException('Request expired', 'TimeoutError'); } };
-  await withServiceEditor({ services: [], templates: [template], actions }, async ({ click, window }) => {
+  await withServiceEditor({ services: [], actions }, async ({ click, type }) => {
+    await click('Create new service');
+    await fillService(type, 'Café Website Design');
     const form = document.querySelector('form');
-    const select = form.querySelector('select');
-    await act(async () => {
-      select.value = template.slug;
-      select.dispatchEvent(new window.Event('change', { bubbles: true }));
-    });
     await click('Create & publish');
     assert.match(form.querySelector('[role="status"]').textContent, /could not confirm/);
-    assert.equal(form.querySelector('input').value, template.title);
+    assert.equal(form.querySelector('input').value, 'Café Website Design');
     assert.equal(form.closest('fieldset').disabled, false);
   });
 });
