@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import ImageFramingEditor from "@/components/admin/ImageFramingEditor";
 import SiteImagePicker, { appearanceInput, saveSiteAppearance } from "@/components/admin/SiteImagePicker";
-import { pageImagePlacements, pageImagesSchema, type PageImage, type PageImagePlacement, type PageImages, type SiteImageAsset } from "@/lib/site-appearance";
+import { pageImagePlacements, pageImagesSchema, siteImageUrl, type PageImage, type PageImagePlacement, type PageImages, type SiteImageAsset } from "@/lib/site-appearance";
 
 const emptyImage: PageImage = { url: "", alt: "", placement: "split" };
 const placements = Object.keys(pageImagePlacements) as PageImagePlacement[];
 
 function changed(selected?: PageImage, saved?: PageImage) {
   if (!selected?.url.trim()) return Boolean(saved?.url);
-  return selected.url.trim() !== saved?.url || selected.alt.trim() !== saved.alt || selected.placement !== saved.placement;
+  return selected.url.trim() !== saved?.url || selected.alt.trim() !== saved.alt || selected.placement !== saved.placement
+    || JSON.stringify(selected.framing?.desktop) !== JSON.stringify(saved.framing?.desktop)
+    || JSON.stringify(selected.framing?.mobile) !== JSON.stringify(saved.framing?.mobile);
 }
 
 export default function PageImagesEditor({ images, assets, canEdit }: { images: PageImages; assets: SiteImageAsset[]; canEdit: boolean }) {
@@ -57,9 +60,10 @@ export default function PageImagesEditor({ images, assets, canEdit }: { images: 
       return <details key={key} className="rounded-lg border border-glass p-4">
         <summary className="cursor-pointer font-medium">{placement.label}<span className="ml-3 text-sm font-normal text-slate-muted">{status}</span></summary>
         <div className="mt-4 space-y-4">
-          <SiteImagePicker url={image.url} alt={image.alt} assets={assets} disabled={disabled} onBusy={(busy) => setUploads((current) => busy ? [...current, key] : current.filter((item) => item !== key))} onChange={(url, alt) => update(key, { url, alt })} />
+          <SiteImagePicker url={image.url} alt={image.alt} assets={assets} disabled={disabled} onBusy={(busy) => setUploads((current) => busy ? [...current, key] : current.filter((item) => item !== key))} onChange={(url, alt) => update(key, { url, alt, framing: url === image.url ? image.framing : undefined })} />
           <label className="block text-sm">Image description<input className={appearanceInput} maxLength={300} value={image.alt} disabled={disabled} onChange={(event) => update(key, { alt: event.target.value })} /></label>
           {!("fixed" in placement) && <label className="block text-sm">Placement<select className={appearanceInput} disabled={disabled} value={image.placement} onChange={(event) => update(key, { placement: event.target.value === "background" ? "background" : "split" })}><option value="split">Beside the heading</option><option value="background">Behind the heading</option></select></label>}
+          {siteImageUrl.safeParse(image.url).success && <ImageFramingEditor image={{ ...image, url: image.url.trim() }} disabled={disabled} onChange={(framing) => update(key, { framing })} />}
           <div className="flex flex-wrap items-center gap-4">
             {image.url && <button type="button" className="btn-secondary" disabled={disabled} onClick={() => update(key, emptyImage)}>Remove page image</button>}
             <a href={placement.href} target="_blank" rel="noopener" className="text-sm text-cyan-ai underline">View public page</a>

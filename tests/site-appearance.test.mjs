@@ -140,6 +140,15 @@ test('page images report the changed section only after save succeeds and preven
   const calls = [];
   const editor = load('src/components/admin/PageImagesEditor.tsx', {
     '@/lib/site-appearance': appearance,
+    '@/components/admin/ImageFramingEditor': {
+      __esModule: true,
+      default: ({ onChange }) => createElement('button', {
+        onClick: () => onChange({
+          desktop: { ...appearance.defaultImageFrame('split'), mode: 'portrait', zoom: 125, y: 0 },
+          mobile: { ...appearance.defaultImageFrame('split'), size: 85 },
+        }),
+      }, 'Frame test screenshot'),
+    },
     '@/components/admin/SiteImagePicker': {
       __esModule: true,
       default: ({ onChange }) => createElement('button', { onClick: () => onChange('/api/media/screenshot', 'Office') }, 'Attach test screenshot'),
@@ -154,12 +163,19 @@ test('page images report the changed section only after save succeeds and preven
     assert.equal(save.disabled, true);
     assert.match(owner.querySelector('summary').textContent, /No custom image/);
     await act(async () => owner.querySelector('button').click());
+    await act(async () => [...owner.querySelectorAll('button')].find((item) => item.textContent === 'Frame test screenshot').click());
     assert.match(owner.querySelector('summary').textContent, /Unsaved change/);
     await act(async () => save.click());
     assert.match(document.querySelector('[role="alert"]').textContent, /Try again/);
     assert.match(owner.querySelector('summary').textContent, /Unsaved change/);
     await act(async () => save.click());
-    assert.deepEqual(calls[1], ['images', { ...appearance.defaultPageImages, 'for-businesses': { url: '/api/media/screenshot', alt: 'Office', placement: 'split' } }]);
+    assert.deepEqual(calls[1], ['images', { ...appearance.defaultPageImages, 'for-businesses': {
+      url: '/api/media/screenshot', alt: 'Office', placement: 'split',
+      framing: {
+        desktop: { ...appearance.defaultImageFrame('split'), mode: 'portrait', zoom: 125, y: 0 },
+        mobile: { ...appearance.defaultImageFrame('split'), size: 85 },
+      },
+    } }]);
     assert.match(document.querySelector('[role="status"]').textContent, /saved for Business Owner landing page hero/);
     assert.match(owner.querySelector('summary').textContent, /Saved image/);
     assert.equal(save.disabled, true);
@@ -168,4 +184,18 @@ test('page images report the changed section only after save succeeds and preven
     dom.window.close();
     Object.assign(globalThis, previous);
   }
+});
+
+test('side-by-side images keep original proportions by default and honor independent device frames', () => {
+  const image = appearance.defaultPageImages.home;
+  assert.equal(appearance.imageFrameFor(image, 'desktop').mode, 'original');
+  assert.equal(appearance.imageFrameFor(image, 'mobile').mode, 'original');
+  const desktop = { ...appearance.defaultImageFrame('split'), mode: 'landscape', y: 0 };
+  const mobile = { ...appearance.defaultImageFrame('split'), mode: 'portrait', zoom: 125, y: 10 };
+  const framed = { ...image, framing: { desktop, mobile } };
+  assert.deepEqual(appearance.imageFrameFor(framed, 'desktop'), desktop);
+  assert.deepEqual(appearance.imageFrameFor(framed, 'mobile'), mobile);
+  assert.deepEqual(appearance.imageFrameFor({ ...framed, framing: { desktop } }, 'mobile'), desktop);
+  assert.equal(appearance.pageImagesSchema.safeParse({ home: framed }).success, true);
+  assert.equal(appearance.pageImagesSchema.safeParse({ home: { ...framed, framing: { mobile: { ...mobile, y: -1 } } } }).success, false);
 });

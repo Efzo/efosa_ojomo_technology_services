@@ -14,7 +14,7 @@ export default function Hero({ content, portrait, image }: HeroProps) {
   const split = !background && (image || portrait);
   return <section className={`hero-section ${background ? "hero-background" : ""}`}>
     {background && image && <SiteImage image={image} preload />}
-    <div className={`hero-content ${split ? "hero-with-portrait" : ""}${image?.placement === "split" ? " hero-with-landscape" : ""}`}>
+    <div className={`hero-content ${split ? "hero-with-portrait" : ""}${image?.placement === "split" ? " hero-with-managed-image" : ""}`}>
       <div className="site-image-copy">
         <span className="section-eyebrow">{content.eyebrow}</span>
         <h1 className="hero-title">{content.title}</h1>

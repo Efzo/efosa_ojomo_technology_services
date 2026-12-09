@@ -42,14 +42,36 @@ export const companyLogoSchema = z.object({
 export const companyLogosSchema = z.array(companyLogoSchema).max(30);
 export type CompanyLogo = z.infer<typeof companyLogoSchema>;
 
+const imageFrameSchema = z.object({
+  mode: z.enum(["original", "portrait", "landscape", "cover"]),
+  size: z.number().int().min(40).max(100),
+  zoom: z.number().int().min(100).max(220),
+  x: z.number().int().min(0).max(100),
+  y: z.number().int().min(0).max(100),
+});
+export type ImageFrame = z.infer<typeof imageFrameSchema>;
+export type ImageViewport = "desktop" | "mobile";
+
 const pageImageSchema = z.object({
   url: siteImageUrl,
   alt: z.string().trim().max(300).default(""),
   placement: z.enum(["split", "background"]).default("split"),
+  framing: z.partialRecord(z.enum(["desktop", "mobile"]), imageFrameSchema).optional(),
 });
 export type PageImage = z.infer<typeof pageImageSchema>;
 export const pageImagesSchema = z.partialRecord(z.enum(Object.keys(pageImagePlacements) as PageImagePlacement[]), pageImageSchema);
 export type PageImages = z.infer<typeof pageImagesSchema>;
+
+export function defaultImageFrame(placement: PageImage["placement"]): ImageFrame {
+  return { mode: placement === "background" ? "cover" : "original", size: 100, zoom: 100, x: 50, y: placement === "background" ? 28 : 50 };
+}
+
+export function imageFrameFor(image: PageImage, viewport: ImageViewport): ImageFrame {
+  const frame = image.framing?.[viewport] ?? image.framing?.desktop ?? defaultImageFrame(image.placement);
+  if (frame.mode === "original") return frame;
+  if (image.placement === "background") return { ...frame, mode: "cover" };
+  return frame.mode === "cover" ? { ...frame, mode: "landscape" } : frame;
+}
 
 export const defaultPageImages: PageImages = {
   home: { url: bundledSiteImages[0].url, alt: bundledSiteImages[0].alt, placement: "split" },
