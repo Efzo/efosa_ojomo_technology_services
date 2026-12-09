@@ -111,8 +111,8 @@ export default function ContactForm({ budgetOptions, services, initialService, o
 
   return (
     <main className="min-h-screen bg-midnight px-6 pb-20 pt-32 text-platinum">
-      <div className="mx-auto max-w-4xl">
-        <section className="mb-12 text-center">
+      <div className="section-inner">
+        <section className="page-intro">
           <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl">{content.title}</h1>
           <p className="mx-auto max-w-2xl text-xl text-slate-muted">{content.description}</p>
           {details?.email && <a className="mt-4 inline-block text-electric" href={`mailto:${details.email}`}>{details.email}</a>}
@@ -179,7 +179,7 @@ export default function ContactForm({ budgetOptions, services, initialService, o
             </form>
           </div>
 
-          <div className="space-y-8"><div className="glass-panel sticky top-32 p-8"><h3 className="mb-6 text-xl font-bold">{content.callTitle}</h3><p className="mb-8 text-sm leading-relaxed text-slate-muted">{content.callDescription}</p><Link href={content.callUrl} className="btn-secondary mb-4 block w-full text-center">{content.callText}</Link><div className="rounded-xl border border-electric/20 bg-electric/10 p-4"><p className="text-xs italic text-slate-muted">{content.note}</p></div></div></div>
+          <div className="space-y-8"><div className="border-t border-glass pt-6 lg:sticky lg:top-28"><h3 className="mb-6 text-xl font-bold">{content.callTitle}</h3><p className="mb-8 text-sm leading-relaxed text-slate-muted">{content.callDescription}</p><Link href={content.callUrl} className="editorial-link mb-5">{content.callText}</Link><div className="border-t border-glass pt-4"><p className="text-xs italic text-slate-muted">{content.note}</p></div></div></div>
         </div>
       </div>
     </main>

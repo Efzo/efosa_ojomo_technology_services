@@ -47,6 +47,7 @@ test('public cards and structured data respect publication and price visibility'
     'next/link': ({ href, children, ...props }) => createElement('a', { ...props, href }, children),
     '@/components/ManagedPageCTA': () => null,
     '@/components/admin/PagePreviewBanner': () => null,
+    '@/components/RevealEngagement': () => null,
     '@/lib/managed-pages': { getManagedPageContent: async () => defaults.engagements },
     '@/lib/site-settings': { getPricingPlans: async () => [visible, { ...offers[2], isPublished: false }] },
     '@/data/pricing': pricing,
@@ -55,6 +56,7 @@ test('public cards and structured data respect publication and price visibility'
   assert.ok(!html.includes('$2,500'));
   assert.ok(!html.includes('Website Care &amp; Maintenance'));
   assert.ok(html.includes('href="/contact?offer=business-website"'));
+  assert.match(html, /<details id="business-website" data-engagement-offer="true"/);
   assert.ok(html.includes('Statement of Work'));
   const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
   assert.ok(!json.includes('</script>'));

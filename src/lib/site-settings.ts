@@ -53,7 +53,6 @@ export const seoDefaults: SeoSettings = {
 
 export const testimonialDefaults: ManagedTestimonial[] = [];
 
-const trustLogosDefaults: { name: string; logoUrl: string }[] = [];
 
 const demoOverrides = new Map<string, string>();
 
@@ -161,8 +160,8 @@ export async function getTestimonials(): Promise<ManagedTestimonial[]> {
   return Array.isArray(value) && value.length ? value as ManagedTestimonial[] : testimonialDefaults;
 }
 
-export async function getTrustLogos(): Promise<{ name: string; logoUrl: string }[]> {
-  return readJsonSetting<{ name: string; logoUrl: string }[]>("trust.logos", trustLogosDefaults);
+export function getDemoSiteSetting(key: string) {
+  return demoOverrides.get(key);
 }
 
 export function setDemoSiteSetting(key: string, value: string) {

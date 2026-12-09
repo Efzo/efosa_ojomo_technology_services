@@ -6,13 +6,14 @@ import { useEffect, useSyncExternalStore } from "react";
 type Theme = "dark" | "light";
 
 function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+  if (window.location.pathname.startsWith("/admin")) document.documentElement.dataset.theme = theme;
+  else document.documentElement.dataset.publicTheme = theme;
 }
 
 function getThemeSnapshot(): Theme {
   const savedTheme = window.localStorage.getItem("site-theme");
   if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return !window.location.pathname.startsWith("/admin") || window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 function subscribeToTheme(callback: () => void) {
@@ -49,7 +50,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
       title={isLight ? "Switch to dark theme" : "Switch to light theme"}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-glass bg-white/5 text-slate-muted transition hover:bg-white/10 hover:text-white"
+      className="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-full border border-glass bg-white/5 text-slate-muted transition hover:bg-white/10 hover:text-white"
     >
       {isLight ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
     </button>

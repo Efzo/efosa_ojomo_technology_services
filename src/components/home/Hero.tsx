@@ -1,24 +1,32 @@
 import Link from "next/link";
 import Image from "next/image";
 
+import SiteImage from "@/components/SiteImage";
+import type { PageImage } from "@/lib/site-appearance";
+
 interface HeroProps {
   content: { title: string; subheadline: string; primaryCta: string; primaryHref?: string; secondaryCta: string; contactCta?: string; contactHref?: string; eyebrow: string; portraitCaption: string };
+  image?: PageImage;
   portrait?: { url: string; alt: string };
 }
-export default function Hero({ content, portrait }: HeroProps) {
-  return <section className="hero-section">
-    <div className={`hero-content ${portrait ? "hero-with-portrait" : ""}`}>
-      <div>
+export default function Hero({ content, portrait, image }: HeroProps) {
+  const background = image?.placement === "background";
+  const split = !background && (image || portrait);
+  return <section className={`hero-section ${background ? "hero-background" : ""}`}>
+    {background && image && <SiteImage image={image} preload />}
+    <div className={`hero-content ${split ? "hero-with-portrait" : ""}${image?.placement === "split" ? " hero-with-landscape" : ""}`}>
+      <div className="site-image-copy">
         <span className="section-eyebrow">{content.eyebrow}</span>
-        <h1 className="hero-title">{content.title.split(/(\S+-\S+)/g).map((part, index) => /^(\S+-\S+)$/.test(part) ? <span key={index} className="sm:whitespace-nowrap">{part}</span> : part)}</h1>
+        <h1 className="hero-title">{content.title}</h1>
         <p className="hero-intro">{content.subheadline}</p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href={content.primaryHref ?? "/book"} className="btn-primary">{content.primaryCta}<span aria-hidden="true">↗</span></Link>
-          <Link href="/services" className="btn-secondary">{content.secondaryCta}</Link>
-          <Link href={content.contactHref ?? "/contact"} className="btn-secondary">{content.contactCta ?? "Contact"}</Link>
+          <Link href="/services" className="editorial-link">{content.secondaryCta}</Link>
+          <Link href={content.contactHref ?? "/contact"} className="editorial-link">{content.contactCta ?? "Contact"}</Link>
         </div>
       </div>
-      {portrait && <figure className="hero-portrait mt-10 lg:mt-0"><Image src={portrait.url} alt={portrait.alt} width={440} height={660} sizes="(max-width: 639px) calc(100vw - 48px), 352px" unoptimized={!portrait.url.startsWith("/photos/")} preload /><figcaption>{content.portraitCaption}</figcaption></figure>}
+      {image?.placement === "split" && <SiteImage image={image} preload />}
+      {!image && portrait && <figure className="hero-portrait"><Image src={portrait.url} alt={portrait.alt} width={600} height={750} sizes="(max-width: 767px) 90vw, (max-width: 1200px) 36vw, 448px" unoptimized={!portrait.url.startsWith("/photos/")} preload /><figcaption>{content.portraitCaption}</figcaption></figure>}
     </div>
   </section>;
 }

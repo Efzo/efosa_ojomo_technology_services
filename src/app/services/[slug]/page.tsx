@@ -26,7 +26,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   return (
     <main className="min-h-screen bg-midnight text-platinum pt-36 pb-20 px-6">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-12">
+        <div className="page-intro">
           <Link href="/services" className="text-slate-muted hover:text-white transition-colors text-sm mb-4 block">
             ← Back to All Services
           </Link>
@@ -38,7 +38,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </p>
         </div>
 
-        {!!offers.length && <section className="glass-panel p-6 mb-10" aria-labelledby="related-engagements">
+        {!!offers.length && <section className="border-y border-glass py-5 mb-10" aria-labelledby="related-engagements">
           <h2 id="related-engagements" className="text-xl font-semibold mb-4">Related engagements & pricing</h2>
           <ul className="space-y-3">{offers.map((offer) => <li key={offer.id}><Link href={`/engagements#${offer.id}`} className="text-electric underline">{offer.name}</Link>{offer.showPrice === true && offer.price && <p className="mt-1 text-sm text-slate-muted">{offer.price}</p>}</li>)}</ul>
           <p className="mt-4 text-xs text-slate-muted">Starting fees in USD. Final scope and fees are agreed in writing.</p>
@@ -53,7 +53,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               </p>
             </section>
 
-            <section className="glass-panel p-6">
+            <section className="border-t border-glass pt-6">
               <h2 className="text-xl font-bold mb-3">Best fit for</h2>
               <p className="text-slate-muted leading-relaxed">{service.targetAudience}</p>
               <p className="mt-4 text-sm text-slate-muted">The proposal defines responsibilities, deliverables, acceptance criteria, and exclusions. Advisory, hands-on implementation, and ongoing support are agreed explicitly. Maintenance and operational support require a separate scope unless included in the proposal.</p>
@@ -63,7 +63,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-2xl font-bold mb-6 text-cyan-ai">What we solve</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {service.problemsSolved.map((problem, idx) => (
-                  <div key={idx} className="glass-card p-4 flex items-start gap-3">
+                  <div key={idx} className="border-t border-glass pt-3 flex items-start gap-3">
                     <span className="text-electric">✓</span>
                     <span className="text-slate-muted">{problem}</span>
                   </div>
@@ -75,7 +75,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <h2 className="text-2xl font-bold mb-6 text-cyan-ai">Key Deliverables</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {service.deliverables.map((item, idx) => (
-                  <div key={idx} className="glass-card p-4 flex items-start gap-3">
+                  <div key={idx} className="border-t border-glass pt-3 flex items-start gap-3">
                     <span className="text-slate-muted">•</span>
                     <span className="text-slate-muted">{item}</span>
                   </div>
@@ -85,12 +85,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="space-y-8">
-            <div className="glass-panel p-8 sticky top-32">
+            <div className="border-l border-glass pl-6 lg:sticky lg:top-28">
               <h3 className="text-xl font-bold mb-6">Engagement Process</h3>
               <div className="space-y-6">
                 {service.engagementProcess.map((step, idx) => (
                   <div key={idx} className="flex gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-electric/20 text-electric flex items-center justify-center font-bold border border-electric/30">
+                    <div className="flex-shrink-0 w-8 h-8 text-electric flex items-center justify-center font-semibold tabular-nums">
                       {idx + 1}
                     </div>
                     <p className="text-sm text-slate-muted">{step}</p>

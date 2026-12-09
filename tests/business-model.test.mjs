@@ -55,6 +55,7 @@ test('customer path renderer uses editable cards, support scope, and conversion 
   const { default: Page } = load('src/components/AudiencePage.tsx', {
     'next/link': Link,
     '@/components/ManagedPageCTA': () => null,
+    '@/components/PageHeader': ({ children }) => children,
     '@/components/admin/PagePreviewBanner': () => null,
     '@/lib/managed-pages': { getManagedPageContent: async (slug) => { assert.equal(slug, 'for-businesses'); return content; } },
   });

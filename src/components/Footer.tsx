@@ -3,14 +3,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { FooterSettings } from '@/lib/site-settings';
 
-const Footer = ({ settings, description }: { settings?: FooterSettings; description?: string }) => {
+const defaultServiceHrefs = {
+  aiStrategyUrl: "/services/ai-solutions",
+  fractionalTpmUrl: "/services/technical-product-management",
+  aiArchitectureUrl: "/services/software-architecture",
+};
+
+const Footer = ({ settings, description, services }: {
+  settings?: FooterSettings;
+  description?: string;
+  services?: { title: string; slug: string }[];
+}) => {
   const footerSettings = settings ?? {
     linkedinUrl: 'https://linkedin.com/in/efosa-o-4882a015a/',
     articlesUrl: '/blog',
     allServicesUrl: '/services',
-    aiStrategyUrl: '/services/ai-solutions',
-    fractionalTpmUrl: '/services/technical-product-management',
-    aiArchitectureUrl: '/services/software-architecture',
+    ...defaultServiceHrefs,
     aboutUrl: '/about',
     processUrl: '/process',
     caseStudiesUrl: '/case-studies',
@@ -18,6 +26,24 @@ const Footer = ({ settings, description }: { settings?: FooterSettings; descript
     privacyUrl: '/privacy',
     termsUrl: '/terms',
   } satisfies FooterSettings;
+  const serviceLinkSettings = [
+    { key: "aiStrategyUrl", title: "Business Automation" },
+    { key: "fractionalTpmUrl", title: "Product & Technology Management" },
+    { key: "aiArchitectureUrl", title: "Technology Advisory" },
+  ] as const;
+  const configuredLinks = serviceLinkSettings.map(({ key, title }) => ({
+    href: footerSettings[key],
+    title,
+    customized: footerSettings[key] !== defaultServiceHrefs[key],
+  }));
+  const currentLinks = services?.map((service) => ({ href: `/services/${service.slug}`, title: service.title }));
+  const serviceLinks = currentLinks
+    ? [...currentLinks, ...configuredLinks.filter(({ href, customized }) => customized && !currentLinks.some((link) => link.href === href))]
+    : [
+      { href: "/services/software-engineering", title: "Websites & Custom Software" },
+      { href: "/services/customer-support-systems", title: "Customer Support Systems" },
+      ...configuredLinks,
+    ];
   return (
     <footer className="site-footer bg-midnight border-t border-glass px-6">
       <div className="max-w-7xl mx-auto">
@@ -25,7 +51,7 @@ const Footer = ({ settings, description }: { settings?: FooterSettings; descript
           <div className="col-span-1 md:col-span-2">
             <Link href="/" aria-label="Efosa Ojomo Technology Services home" className="mb-6 flex items-center gap-3 text-2xl font-semibold tracking-tight">
               <Image src="/logo_pack/logo.png" alt="Efosa Ojomo logo" width={44} height={44} className="h-11 w-11 rounded-xl object-cover" />
-              <span className="flex flex-col gap-1.5"><span className="leading-none">Efosa <span className="text-electric">Ojomo</span></span><span className="text-xs font-medium leading-none tracking-[0.08em] text-slate-muted">Technology Services</span></span>
+              <span className="flex flex-col gap-1.5"><span className="leading-none">Efosa Ojomo</span><span className="text-xs font-medium leading-none tracking-[0.08em] text-slate-muted">Technology Services</span></span>
             </Link>
             <p className="text-slate-muted text-sm mb-6">
               {description ?? "Your technology partner, from idea to everyday operations."}
@@ -43,12 +69,8 @@ const Footer = ({ settings, description }: { settings?: FooterSettings; descript
           <div>
             <h4 className="font-bold text-white mb-6">Services</h4>
             <ul className="space-y-4 text-slate-muted text-sm">
-              <li><Link href="/services/software-engineering" className="hover:text-white transition-colors">Websites & Custom Software</Link></li>
-              <li><Link href="/services/customer-support-systems" className="hover:text-white transition-colors">Customer Support Systems</Link></li>
+              {serviceLinks.map(({ href, title }) => <li key={`${href}-${title}`}><Link href={href} className="hover:text-white transition-colors">{title}</Link></li>)}
               <li><Link href={footerSettings.allServicesUrl} className="hover:text-white transition-colors">All Services</Link></li>
-              <li><Link href={footerSettings.aiStrategyUrl} className="hover:text-white transition-colors">Business Automation</Link></li>
-              <li><Link href={footerSettings.fractionalTpmUrl} className="hover:text-white transition-colors">Product & Technology Management</Link></li>
-              <li><Link href={footerSettings.aiArchitectureUrl} className="hover:text-white transition-colors">Technology Advisory</Link></li>
             </ul>
           </div>
           

@@ -1,5 +1,30 @@
 import Link from "next/link";
 import Image from "next/image";
-export default function FeaturedProject({ content, image }: { content: { category: string; title: string; description: string; cta: string; slug: string }; image?: { url: string; alt: string } }) {
-  return <section className="section-shell"><div className="section-inner grid items-center gap-10 lg:grid-cols-2"><div><span className="section-eyebrow mb-5">{content.category}</span><h2 className="section-title">{content.title}</h2><p className="section-intro mb-7">{content.description}</p><Link href={`/case-studies/${content.slug}`} className="btn-secondary">{content.cta}<span aria-hidden="true">↗</span></Link></div><div className="project-overview overflow-hidden">{image ? <Image src={image.url} alt={image.alt} width={1000} height={750} unoptimized className="h-auto w-full object-contain" /> : <div className="p-6 md:p-10"><span className="section-eyebrow mb-8">Inside the case study</span><p className="mb-8 text-2xl font-semibold">{content.title}</p><ol className="space-y-5">{["The business problem", "Product objectives", "Architecture & implementation"].map((item, index) => <li key={item} className="flex gap-5 border-t border-glass pt-5"><span className="text-xs text-slate-muted">0{index + 1}</span><span>{item}</span></li>)}</ol><p className="mt-8 text-xs text-slate-muted">Project reading guide</p></div>}</div></div></section>;
+import { ArrowUpRight } from "lucide-react";
+
+export default function FeaturedProject({ content, image }: {
+  content: { category: string; title: string; description: string; cta: string; slug: string };
+  image?: { url: string; alt: string };
+}) {
+  return (
+    <section className="section-shell section-tint">
+      <div className="section-inner editorial-split">
+        <div>
+          <p className="section-eyebrow mb-4">{content.category}</p>
+          <h2 className="section-title">{content.title}</h2>
+          {image && <p className="section-intro mb-6">{content.description}</p>}
+          <Link href={`/case-studies/${content.slug}`} className="editorial-link">
+            {content.cta}<ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        {image ? (
+          <div className="project-overview overflow-hidden">
+            <Image src={image.url} alt={image.alt} width={1000} height={750} unoptimized className="h-auto w-full object-contain" />
+          </div>
+        ) : (
+          <p className="max-w-[36ch] border-t border-glass pt-6 text-xl text-slate-muted sm:text-2xl">{content.description}</p>
+        )}
+      </div>
+    </section>
+  );
 }

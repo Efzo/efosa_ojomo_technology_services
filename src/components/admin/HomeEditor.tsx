@@ -129,6 +129,10 @@ export default function HomeEditor({ page, versions }: {
   return <div className="space-y-6">
     <h1 className="text-3xl font-bold">Edit Homepage</h1>
     <p className="text-slate-muted">Edit sections, FAQs, links, and metadata. Drafts stay private until published.</p>
+    <div className="flex flex-wrap gap-3">
+      <a href="/admin/settings#page-images" className="btn-secondary" target="_blank" rel="noreferrer">Change homepage hero image</a>
+      <a href="/admin/settings#logos" className="btn-secondary" target="_blank" rel="noreferrer">Manage homepage logos</a>
+    </div>
     {savedRecovery && !recoveryDismissed && <button className="btn-secondary" disabled={busy} onClick={restoreEdits}>Restore unsaved homepage edits</button>}
     <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Managed technology business model</h2><p className="text-slate-muted">Load the new positioning, four service pillars, business-owner and founder paths, and ongoing-care FAQs into this form. Review and preview before publishing.</p><button className="btn-secondary" disabled={busy} onClick={() => { if (confirm("Replace this form with the managed technology homepage template? Published content stays unchanged until you publish.")) { setContent(structuredClone(homeDefaults)); setMetaTitle("Your Technology Partner"); setMetaDescription(homeDefaults.hero.subheadline); setMessage("Business model template loaded. Review, save a draft, or preview before publishing."); } }}>Review business model homepage</button></section>
     <label className="block">SEO title<input className={inputClass} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} /></label>

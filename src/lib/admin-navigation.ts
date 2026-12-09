@@ -30,7 +30,7 @@ export const adminGroups = [
   { id: "settings", name: "Website Settings", description: "Manage site-wide links, contact information, and search visibility.", items: [
     { name: "Menu Links", href: "/admin/navigation", icon: ListTree, description: "Change the links and labels in the public website navigation." },
     { name: "Search & Social Sharing", href: "/admin/seo", icon: Search, description: "Manage default search titles, descriptions, and the social sharing image." },
-    { name: "Contact & Site Settings", href: "/admin/settings", icon: Settings, description: "Edit public contact details, budget choices, footer links, and trust logos." },
+    { name: "Contact & Site Settings", href: "/admin/settings", icon: Settings, description: "Edit public contact details, budget choices, footer links, homepage logos, and page images." },
     { name: "Traffic & Conversions", href: "/admin/analytics", icon: BarChart3, description: "Review inquiry totals and check analytics and conversion tracking setup." },
   ] },
   { id: "access", name: "Access & Activity", description: "Manage administrator access and review recorded changes.", items: [

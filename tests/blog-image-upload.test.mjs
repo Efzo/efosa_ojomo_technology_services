@@ -112,3 +112,28 @@ test('large images go directly to Blob and attachment retry does not upload the 
     assert.deepEqual(busy, [true, false, true, false]);
   } finally { globalThis.fetch = originalFetch; if (globalThis.crypto !== originalCrypto) globalThis.crypto = originalCrypto; }
 });
+
+test('a company logo can be uploaded without entering a company name or caption', async () => {
+  const originalFetch = globalThis.fetch;
+  let attached;
+  const render = uploader({ label: 'Upload and select', purpose: 'logo', disabled: false, onBusy: () => {}, onUploaded: (image) => { attached = image; } }, {
+    'next-auth/react': { getSession: async () => ({ user: { id: 'owner' } }) },
+    '@vercel/blob/client': { upload: async (_path, _file, options) => {
+      assert.equal(JSON.parse(options.clientPayload).alt, 'Company logo');
+      return { pathname };
+    } },
+  });
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(JSON.parse(options.body).alt, 'Company logo');
+    return Response.json({ asset: { id: 'company-logo' } });
+  };
+  try {
+    render().file.props.onChange({ target: { files: [new File(['image'], 'logo.png', { type: 'image/png' })] } });
+    assert.equal(render().alt, undefined);
+    assert.equal(render().caption, undefined);
+    assert.equal(render().button.props.disabled, false);
+    await render().button.props.onClick();
+    assert.deepEqual(attached, { url: '/api/media/company-logo', alt: 'Company logo', caption: '' });
+    assert.match(render().status.props.children, /Save your settings/);
+  } finally { globalThis.fetch = originalFetch; }
+});

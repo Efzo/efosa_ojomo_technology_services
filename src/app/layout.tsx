@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./public-design.css";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { getManagedServices } from "@/lib/services";
 import PublicChrome from "@/components/PublicChrome";
@@ -53,9 +54,9 @@ export default async function RootLayout({
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased bg-midnight text-platinum">
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('site-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}else if(window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light';}}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var d=document.documentElement.dataset,t=localStorage.getItem('site-theme');if(t==='light'||t==='dark'){d.theme=t;d.publicTheme=t;}else if(window.matchMedia('(prefers-color-scheme: light)').matches){d.theme='light';}}catch(e){}})();` }} />
         <GoogleAnalytics />
-        <PublicChrome footerSettings={footerSettings} navigationItems={navigationItems} description={seo.description}>{children}</PublicChrome>
+        <PublicChrome footerSettings={footerSettings} navigationItems={navigationItems} description={seo.description} services={services.map(({ title, slug }) => ({ title, slug }))}>{children}</PublicChrome>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",

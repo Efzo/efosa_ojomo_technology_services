@@ -38,8 +38,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ← Back to Case Studies
         </Link>
 
-        <header className="mb-12 text-center">
-          <span className="text-xs font-bold tracking-widest uppercase text-electric bg-electric/10 px-3 py-1 rounded-full border border-electric/20 mb-4 inline-block">
+        <header className="page-intro">
+          <span className="section-eyebrow mb-4">
             {study.category}
           </span>
           <h1 className="text-4xl md:text-6xl font-semibold mb-6 tracking-tight">{study.title}</h1>
@@ -52,13 +52,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             {!!study.details?.features.length && <section><h2 className="mb-4 text-2xl font-bold text-electric">Product Features</h2><ul className="list-disc pl-5 text-slate-muted">{study.details.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>}
           </div>
           {hasSidebar && <aside className="space-y-8">
-            {!!projectDetails.length && <div className="glass-card p-6"><h2 className="mb-4 border-b border-electric/20 pb-2 text-lg font-bold">Project Details</h2><dl className="space-y-4">{projectDetails.map(([label, text]) => <div key={label}><dt className="text-xs font-bold uppercase tracking-wider text-slate-muted">{label}</dt><dd className="text-sm">{text}</dd></div>)}</dl></div>}
-            {!!study.stack.length && <div className="glass-card p-6"><h2 className="mb-4 border-b border-electric/20 pb-2 text-lg font-bold">Technology Stack</h2><div className="flex flex-wrap gap-2">{study.stack.map((tech) => <span key={tech} className="rounded border border-electric/20 bg-electric/10 px-2 py-1 text-xs text-electric">{tech}</span>)}</div></div>}
+            {!!projectDetails.length && <div className="border-t border-glass pt-5"><h2 className="mb-4 border-b border-electric/20 pb-2 text-lg font-bold">Project Details</h2><dl className="space-y-4">{projectDetails.map(([label, text]) => <div key={label}><dt className="text-xs font-bold uppercase tracking-wider text-slate-muted">{label}</dt><dd className="text-sm">{text}</dd></div>)}</dl></div>}
+            {!!study.stack.length && <div className="border-t border-glass pt-5"><h2 className="mb-4 border-b border-electric/20 pb-2 text-lg font-bold">Technology Stack</h2><div className="flex flex-wrap gap-2">{study.stack.map((tech) => <span key={tech} className="rounded border border-electric/20 bg-electric/10 px-2 py-1 text-xs text-electric">{tech}</span>)}</div></div>}
           </aside>}
         </div>
 
         <CaseStudyShowcase title={study.title} images={study.images} details={study.details} assets={assets} />
-        <section className="mt-20 pt-10 border-t border-electric/20 text-center">
+        <section className="mt-20 pt-10 border-t border-glass">
           <h3 className="text-2xl font-bold mb-6">Discuss a related project</h3>
           <Link href="/contact" className="btn-primary inline-block">
             Discuss Your Project

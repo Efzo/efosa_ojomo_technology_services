@@ -1,18 +1,31 @@
 import Link from "next/link";
+import { ArrowUpRight, Plus } from "lucide-react";
 import ManagedPageCTA from "@/components/ManagedPageCTA";
 import PagePreviewBanner from "@/components/admin/PagePreviewBanner";
+import RevealEngagement from "@/components/RevealEngagement";
 import { getManagedPageContent, managedPageMetadata } from "@/lib/managed-pages";
 import { getPricingPlans } from "@/lib/site-settings";
-import { pricingCtaHref, pricingModelLabel } from "@/data/pricing";
+import { pricingCtaHref } from "@/data/pricing";
 
 export const dynamic = "force-dynamic";
+
+const engagementTypes = [
+  { type: "fixed", anchor: "fixed-scope", title: "Fixed-scope engagements" },
+  { type: "milestone", anchor: "custom-projects", title: "Custom delivery projects" },
+  { type: "retainer", anchor: "monthly-support", title: "Monthly care & management" },
+] as const;
 
 export default async function EngagementsPage() {
   const [content, plans] = await Promise.all([getManagedPageContent("engagements"), getPricingPlans()]);
   const published = plans.filter((plan) => plan.isPublished !== false);
-  // Describe visible services without presenting starting fees as final quotations.
+  const groups = engagementTypes
+    .map((group) => ({ ...group, plans: published.filter((plan) => plan.type === group.type) }))
+    .filter((group) => group.plans.length > 0);
+
   const structuredData = {
-    "@context": "https://schema.org", "@type": "ItemList", name: "Engagements & Pricing",
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Engagements & Pricing",
     itemListElement: published.map((plan, index) => ({
       "@type": "ListItem", position: index + 1,
       item: {
@@ -23,42 +36,77 @@ export default async function EngagementsPage() {
     })),
   };
   return (
-    <main className="min-h-screen bg-midnight text-platinum pt-36 pb-20 px-6">
+    <main className="engagements-page">
       <PagePreviewBanner slug="engagements" />
+      <RevealEngagement />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <div className="max-w-6xl mx-auto">
-        <section className="text-center mb-12 md:mb-16">
-          <p className="section-eyebrow mb-4">{content.eyebrow}</p>
-          <h1 className="text-4xl md:text-6xl font-semibold mb-6 tracking-tight">{content.title}</h1>
-          <p className="section-intro mx-auto">{content.description}</p>
-          <p className="mt-5 text-sm text-slate-muted">{content.priceNotice}</p>
-        </section>
-        {published.length === 0 ? <div className="text-center py-20 glass-card"><p className="text-slate-muted text-lg">{content.emptyText}</p></div> : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {published.map((plan) => (
-              <article id={plan.id} key={plan.id} aria-labelledby={`${plan.id}-title`} className="glass-card p-6 sm:p-8 flex flex-col h-full border-t-4 border-t-electric scroll-mt-32">
-                <p className="section-eyebrow mb-4">{pricingModelLabel(plan)}</p>
-                <h2 id={`${plan.id}-title`} className="text-2xl font-semibold mb-3">{plan.name}</h2>
-                <p className="text-electric text-xl font-semibold mb-5">{plan.showPrice === true && plan.price ? plan.price : "Request a tailored quote"}</p>
-                <p className="text-slate-muted mb-6 leading-relaxed">{plan.description}</p>
-                <dl className="space-y-4 mb-6 text-sm">
-                  {plan.audience && <div><dt className="font-semibold mb-1">Who it’s for</dt><dd className="text-slate-muted">{plan.audience}</dd></div>}
-                  {plan.problem && <div><dt className="font-semibold mb-1">The business problem</dt><dd className="text-slate-muted">{plan.problem}</dd></div>}
-                  {plan.engagementModel && <div><dt className="font-semibold mb-1">Engagement model</dt><dd className="text-slate-muted">{plan.engagementModel}</dd></div>}
-                </dl>
-                <div className="mb-8 flex-1"><h3 className="font-semibold text-sm mb-3">Example deliverables</h3><ul className="space-y-3 text-sm text-slate-muted">{plan.features.map((feature, index) => <li key={index} className="flex items-start gap-3"><span aria-hidden="true" className="text-electric">✓</span><span>{feature}</span></li>)}</ul></div>
-                {!!plan.addOns?.length && <div className="mb-6 text-sm"><h3 className="font-semibold mb-2">Optional, separately scoped</h3><ul className="list-disc pl-5 text-slate-muted">{plan.addOns.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-                <Link href={pricingCtaHref(plan)} aria-label={`${plan.cta}: ${plan.name}`} className="btn-primary text-center w-full">{plan.cta}</Link>
-              </article>
-            ))}
+      <div className="section-inner">
+        <header className="page-intro engagements-intro">
+          <p className="section-eyebrow mb-3">{content.eyebrow}</p>
+          <h1>{content.title}</h1>
+          <p className="section-intro">{content.description}</p>
+        </header>
+
+        {groups.length === 0 ? <p className="empty-editorial text-slate-muted">{content.emptyText}</p> : (
+          <div className="engagements-catalog">
+            <aside className="engagements-rail">
+              <nav aria-label="Engagement types" className="engagements-jump">
+                {groups.map((group) => <a key={group.anchor} href={`#engagement-type_${group.anchor}`}>{group.title}</a>)}
+              </nav>
+              <p className="engagements-price-note text-sm text-slate-muted">{content.priceNotice}</p>
+            </aside>
+            <div className="min-w-0">
+              {groups.map((group) => (
+                <section key={group.type} id={`engagement-type_${group.anchor}`} className="engagement-group" aria-labelledby={`engagement-heading-${group.anchor}`}>
+                  <h2 id={`engagement-heading-${group.anchor}`} className="mb-3 text-xl sm:text-2xl">{group.title}</h2>
+                  {group.plans.map((plan) => (
+                    <details id={plan.id} key={plan.id} data-engagement-offer className="engagement-offer group">
+                      <summary className="engagement-offer-summary [&::-webkit-details-marker]:hidden">
+                        <span className="engagement-offer-name">{plan.name}</span>
+                        <span className="engagement-offer-price">{plan.showPrice === true && plan.price ? plan.price : "Request a tailored quote"}</span>
+                        <Plus aria-hidden="true" className="engagement-offer-icon size-5" />
+                      </summary>
+                      <div className="engagement-offer-body">
+                        <div>
+                          <p className="mb-5 text-slate-muted">{plan.description}</p>
+                          <dl className="space-y-4 text-sm">
+                            {plan.audience && <div><dt className="mb-1 font-semibold">Who it’s for</dt><dd className="text-slate-muted">{plan.audience}</dd></div>}
+                            {plan.problem && <div><dt className="mb-1 font-semibold">The business problem</dt><dd className="text-slate-muted">{plan.problem}</dd></div>}
+                            {plan.engagementModel && <div><dt className="mb-1 font-semibold">Engagement model</dt><dd className="text-slate-muted">{plan.engagementModel}</dd></div>}
+                          </dl>
+                        </div>
+                        <div>
+                          {plan.features.length > 0 && <div className="mb-5">
+                            <h3 className="mb-2 text-sm">Example deliverables</h3>
+                            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-muted">{plan.features.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                          </div>}
+                          {!!plan.addOns?.length && <div className="mb-5">
+                            <h3 className="mb-2 text-sm">Optional, separately scoped</h3>
+                            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-muted">{plan.addOns.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                          </div>}
+                          <Link href={pricingCtaHref(plan)} aria-label={`${plan.cta}: ${plan.name}`} className="editorial-link">
+                            {plan.cta}<ArrowUpRight size={16} aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </div>
+                    </details>
+                  ))}
+                </section>
+              ))}
+
+              <details className="engagement-offer mt-10">
+                <summary className="engagement-offer-summary engagement-scope-summary [&::-webkit-details-marker]:hidden">
+                  <span className="engagement-offer-name">{content.scopeTitle}</span>
+                  <Plus aria-hidden="true" className="engagement-offer-icon size-5" />
+                </summary>
+                <ul className="mb-6 ml-5 list-disc space-y-2 pr-5 text-sm leading-relaxed text-slate-muted">
+                  {content.scopeItems.map((item, index) => <li key={index}>{item}</li>)}
+                </ul>
+              </details>
+            </div>
           </div>
         )}
-        <section aria-labelledby="pricing-boundaries" className="glass-panel mt-12 p-6 sm:p-8">
-          <h2 id="pricing-boundaries" className="text-2xl font-semibold mb-4">{content.scopeTitle}</h2>
-          <ul className="space-y-3 text-slate-muted leading-relaxed list-disc pl-5">
-            {content.scopeItems.map((item, index) => <li key={index}>{item}</li>)}
-          </ul>
-        </section>
+        {groups.length === 0 && <p className="mt-5 text-sm text-slate-muted">{content.priceNotice}</p>}
         <ManagedPageCTA content={content.cta} />
       </div>
     </main>

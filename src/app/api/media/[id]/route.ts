@@ -1,5 +1,7 @@
 import { get } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
+import { companyLogosKey, pageImagesKey, readCompanyLogos, readPageImages } from "@/lib/site-appearance";
+
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
@@ -11,9 +13,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       if (value && !value.unpublished && [value.content?.imageUrl, value.content?.aboutImageUrl].includes(`/api/media/${id}`)) referenced = { id: "about" };
       if (!snapshot) referenced = await prisma.page.findFirst({ where: { slug: "about", isPublished: true, status: "PUBLISHED", OR: [{ content: { path: ["imageUrl"], equals: `/api/media/${id}` } }, { content: { path: ["aboutImageUrl"], equals: `/api/media/${id}` } }] }, select: { id: true } });
     }
-    if (!referenced) return new Response(null, { status: 404 });
     const asset = await prisma.mediaAsset.findUnique({ where: { id } });
     if (!asset || !["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif"].includes(asset.mimeType)) return new Response(null, { status: 404 });
+    if (!referenced) {
+      const [logos, images] = await Promise.all([
+        prisma.siteSetting.findUnique({ where: { key: companyLogosKey }, select: { value: true } }),
+        prisma.siteSetting.findUnique({ where: { key: pageImagesKey }, select: { value: true } }),
+      ]);
+      const path = `/api/media/${id}`;
+      const hasLogo = readCompanyLogos(logos?.value).some((logo) => logo.logoUrl === path || logo.logoUrl === asset.url);
+      const hasImage = Object.values(readPageImages(images?.value)).some((image) => image?.url === path);
+      if (!hasLogo && !hasImage) return new Response(null, { status: 404 });
+    }
     const result = await get(asset.storageKey, { access: "private" });
     if (!result || result.statusCode !== 200 || !result.stream) return new Response(null, { status: 404 });
     return new Response(result.stream, { headers: { "Content-Type": asset.mimeType, "X-Robots-Tag": "index, follow, max-image-preview:large", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox" } });

@@ -10,7 +10,7 @@ function load(file, mocks = {}) {
   const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   const exports = {};
-  new Function('require', 'exports', js)((name) => name in mocks ? mocks[name] : name === '@/lib/public-cache' ? publicCacheMock(mocks) : name === '@/lib/admin-session-settings' ? { getAdminIdleTimeoutMinutes: async () => 60 } : name === '@/lib/admin-session' ? load('src/lib/admin-session.ts') : require(name), exports);
+  new Function('require', 'exports', js)((name) => name in mocks ? mocks[name] : name === '@/lib/site-appearance' ? load('src/lib/site-appearance.ts') : name === '@/lib/public-cache' ? publicCacheMock(mocks) : name === '@/lib/admin-session-settings' ? { getAdminIdleTimeoutMinutes: async () => 60 } : name === '@/lib/admin-session' ? load('src/lib/admin-session.ts') : require(name), exports);
   return exports;
 }
 const catalog = JSON.parse(readFileSync(new URL('../src/data/consulting.json', import.meta.url)));
@@ -80,7 +80,7 @@ test('homepage validation requires unique sections and safe internal CTA paths',
 
 test('public media checks publication and refuses unreferenced private assets', async () => {
   let storageRead = false;
-  const route = load('src/app/api/media/[id]/route.ts', { '@vercel/blob': { get: async () => { storageRead = true; } }, '@/lib/prisma': { prisma: { caseStudy: { findFirst: async () => null }, blogPost: { findFirst: async () => null }, siteSetting: { findUnique: async () => null }, page: { findFirst: async () => null } } } });
+  const route = load('src/app/api/media/[id]/route.ts', { '@vercel/blob': { get: async () => { storageRead = true; } }, '@/lib/prisma': { prisma: { caseStudy: { findFirst: async () => null }, blogPost: { findFirst: async () => null }, siteSetting: { findUnique: async () => null }, page: { findFirst: async () => null }, mediaAsset: { findUnique: async () => ({ mimeType: 'image/png', url: 'https://storage.test/file.png' }) } } } });
   const response = await route.GET(new Request('https://test/api/media/private'), { params: Promise.resolve({ id: 'private' }) });
   assert.equal(response.status, 404);
   assert.equal(storageRead, false);

@@ -1,4 +1,22 @@
 import Link from "next/link";
-export default function Differentiator({ content }: { content: { title: string; text: string } }) {
-  return <section className="section-shell section-tint"><div className="section-inner grid gap-10 lg:grid-cols-2"><div><h2 className="section-title">{content.title}</h2><p className="section-intro">{content.text}</p><Link href="/about" className="mt-6 inline-block text-sm font-semibold text-electric">More about my approach ↗</Link></div><div className="space-y-8"><div className="border-t border-glass pt-6"><h3 className="mb-3 text-xl">Product Leadership</h3><p className="text-slate-muted">Discovery, clear requirements, and stakeholder alignment connect the work to the business problem.</p></div><div className="border-t border-glass pt-6"><h3 className="mb-3 text-xl">Engineering Rigor</h3><p className="text-slate-muted">Practical architecture and maintainable software support the product beyond its first release.</p></div></div></div></section>;
+
+export default function Differentiator({ content, profile }: {
+  content: { title: string; text: string };
+  profile: { name: string; role: string; principle: string };
+}) {
+  return (
+    <section className="section-shell section-tint">
+      <div className="section-inner editorial-split">
+        <div>
+          <h2 className="section-title">{content.title}</h2>
+          <p className="section-intro">{content.text}</p>
+          <Link href="/about" className="editorial-link mt-6">More about my approach <span aria-hidden="true">↗</span></Link>
+        </div>
+        <figure className="border-l-2 border-electric pl-5 sm:pl-8">
+          <blockquote className="max-w-[36ch] text-xl leading-relaxed sm:text-2xl">{profile.principle}</blockquote>
+          <figcaption className="mt-5 text-sm text-slate-muted"><span className="block font-semibold text-platinum">{profile.name}</span>{profile.role}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
 }

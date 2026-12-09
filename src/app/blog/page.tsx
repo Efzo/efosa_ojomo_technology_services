@@ -11,9 +11,9 @@ export default async function BlogPage() {
   const blogPosts = await getPublicBlogPosts();
   return (
     <main className="min-h-screen bg-midnight px-6 pb-24 pt-36 text-platinum"><PagePreviewBanner slug="blog" />
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-16 max-w-3xl">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-electric">{content.eyebrow}</p>
+      <div className="section-inner">
+        <header className="page-intro">
+          <p className="section-eyebrow mb-4">{content.eyebrow}</p>
           <h1 className="mb-6 text-5xl font-bold tracking-tight md:text-6xl">{content.title}</h1>
           <p className="text-xl leading-relaxed text-slate-muted">{content.description}</p>
         </header>

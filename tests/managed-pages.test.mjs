@@ -10,7 +10,7 @@ function load(file, mocks = {}) {
   const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const exports = {};
-  new Function('require', 'exports', js)((name) => name in mocks ? mocks[name] : name === '@/lib/public-cache' ? publicCacheMock(mocks) : require(name), exports);
+  new Function('require', 'exports', js)((name) => name in mocks ? mocks[name] : name === '@/lib/site-appearance' ? load('src/lib/site-appearance.ts') : name === '@/lib/public-cache' ? publicCacheMock(mocks) : require(name), exports);
   return exports;
 }
 const defaults = JSON.parse(readFileSync(new URL('../src/data/page-defaults.json', import.meta.url)));
@@ -76,7 +76,7 @@ test('About edits flow through save, publish, public rendering, and private draf
   assert.equal((await h.reader.getManagedPage('about')).content.headline, defaults.about.headline);
   assert.equal((await h.actions.publishManagedPage('about', saved.revision)).success, true);
   const portraits = load('src/lib/portraits.ts', { '@/data/page-defaults.json': defaults });
-  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
+  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/PageHeader': ({ children }) => children, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
   const html = renderToStaticMarkup(await page.default());
   assert.ok(html.includes('PublishedAbout'));
   assert.ok(html.includes('Published biography from the editor.'));
@@ -214,7 +214,7 @@ test('About education is optional for legacy content and empty sections stay hid
   const saved = await h.save('about', { ...schemas.getPageDefaults('about'), education: [] });
   assert.equal((await h.actions.publishManagedPage('about', saved.revision)).success, true);
   const portraits = load('src/lib/portraits.ts', { '@/data/page-defaults.json': defaults });
-  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
+  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/PageHeader': ({ children }) => children, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
   const html = renderToStaticMarkup(await page.default());
   assert.ok(!html.includes('id="education-heading"'));
 });
@@ -229,7 +229,7 @@ test('business About sections save and publish together, with the company before
   assert.equal(saved.success, true);
   assert.equal((await h.actions.publishManagedPage('about', saved.revision)).success, true);
   const portraits = load('src/lib/portraits.ts', { '@/data/page-defaults.json': defaults });
-  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
+  const page = load('src/app/about/page.tsx', { '@/lib/portraits': portraits, '@/lib/managed-pages': h.reader, '@/components/PageHeader': ({ children }) => children, '@/components/admin/PagePreviewBanner': () => null, '@/components/ManagedPageCTA': ManagedPageCTA, 'next/image': () => null });
   const html = renderToStaticMarkup(await page.default());
   for (const text of ['About Efosa Ojomo Technology Services', 'Your Vision. Our Expertise.', 'Meet the Founder', 'Who We Help', 'What We Do', 'Why Work With Us?', 'Our Approach', 'Eastern Illinois University, USA', 'Gdańsk University of Technology, Poland', 'Ambrose Alli University, Nigeria', 'A tailored business audience message.', 'A custom website service description from the CMS.']) assert.ok(html.includes(text), text);
   assert.ok(html.indexOf('id="about-heading"') < html.indexOf('id="founder-heading"'));

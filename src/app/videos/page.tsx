@@ -14,11 +14,13 @@ export default async function VideosPage() {
 
   if (!videos || videos.length === 0) {
     return (
-      <main className="min-h-screen bg-midnight text-platinum pt-36 pb-20 px-6 flex items-center justify-center text-center"><PagePreviewBanner slug="videos" />
-        <div>
+      <main><PagePreviewBanner slug="videos" />
+        <div className="section-inner">
+        <div className="page-intro">
           <h1 className="text-4xl font-bold mb-4">{content.emptyTitle}</h1>
           <p className="text-slate-muted">{content.emptyText}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-4"><Link href="/services" className="btn-secondary">Explore Services</Link><Link href="/book" className="btn-primary">Book a Discovery Call</Link></div>
+          <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/services" className="editorial-link">Explore Services</Link><Link href="/book" className="btn-primary">Book a Discovery Call</Link></div>
+        </div>
         </div>
       </main>
     );
@@ -26,8 +28,8 @@ export default async function VideosPage() {
 
   return (
     <main className="min-h-screen bg-midnight text-platinum pt-36 pb-20 px-6"><PagePreviewBanner slug="videos" />
-      <div className="max-w-6xl mx-auto">
-        <header className="text-center mb-12 md:mb-16">
+      <div className="section-inner">
+        <header className="page-intro">
           <h1 className="text-5xl md:text-7xl font-semibold tracking-tight mb-6">
             {content.title}
           </h1>
