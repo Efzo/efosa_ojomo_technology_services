@@ -63,7 +63,7 @@ export default function PageImagesEditor({ images, assets, canEdit }: { images: 
           <SiteImagePicker url={image.url} alt={image.alt} assets={assets} disabled={disabled} onBusy={(busy) => setUploads((current) => busy ? [...current, key] : current.filter((item) => item !== key))} onChange={(url, alt) => update(key, { url, alt, framing: url === image.url ? image.framing : undefined })} />
           <label className="block text-sm">Image description<input className={appearanceInput} maxLength={300} value={image.alt} disabled={disabled} onChange={(event) => update(key, { alt: event.target.value })} /></label>
           {!("fixed" in placement) && <label className="block text-sm">Placement<select className={appearanceInput} disabled={disabled} value={image.placement} onChange={(event) => update(key, { placement: event.target.value === "background" ? "background" : "split" })}><option value="split">Beside the heading</option><option value="background">Behind the heading</option></select></label>}
-          {siteImageUrl.safeParse(image.url).success && <ImageFramingEditor image={{ ...image, url: image.url.trim() }} disabled={disabled} onChange={(framing) => update(key, { framing })} />}
+          {siteImageUrl.safeParse(image.url).success && <ImageFramingEditor image={{ ...image, url: image.url.trim() }} pageImage={key} disabled={disabled} onChange={(framing) => update(key, { framing })} />}
           <div className="flex flex-wrap items-center gap-4">
             {image.url && <button type="button" className="btn-secondary" disabled={disabled} onClick={() => update(key, emptyImage)}>Remove page image</button>}
             <a href={placement.href} target="_blank" rel="noopener" className="text-sm text-cyan-ai underline">View public page</a>

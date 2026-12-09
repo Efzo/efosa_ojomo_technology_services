@@ -25,7 +25,7 @@ export default function Hero({ content, portrait, image }: HeroProps) {
           <Link href={content.contactHref ?? "/contact"} className="editorial-link">{content.contactCta ?? "Contact"}</Link>
         </div>
       </div>
-      {image?.placement === "split" && <SiteImage image={image} preload />}
+      {image?.placement === "split" && <SiteImage image={image} pageImage="home" preload />}
       {!image && portrait && <figure className="hero-portrait"><Image src={portrait.url} alt={portrait.alt} width={600} height={750} sizes="(max-width: 767px) 90vw, (max-width: 1200px) 36vw, 448px" unoptimized={!portrait.url.startsWith("/photos/")} preload /><figcaption>{content.portraitCaption}</figcaption></figure>}
     </div>
   </section>;

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { imageFrameFor, type ImageFrame, type PageImage } from "@/lib/site-appearance";
+import { imageFrameFor, type ImageFrame, type PageImage, type PageImagePlacement } from "@/lib/site-appearance";
 
 function frameProperties(frame: ImageFrame, viewport: "desktop" | "mobile") {
   const ratio = frame.mode === "portrait" ? "4 / 5" : frame.mode === "landscape" ? "4 / 3" : "auto";
@@ -14,11 +14,11 @@ function frameProperties(frame: ImageFrame, viewport: "desktop" | "mobile") {
   };
 }
 
-export default function SiteImage({ image, preload = false, className = "" }: { image: PageImage; preload?: boolean; className?: string }) {
+export default function SiteImage({ image, pageImage, preload = false, className = "" }: { image: PageImage; pageImage?: PageImagePlacement; preload?: boolean; className?: string }) {
   const background = image.placement === "background";
   const style = {
-    ...frameProperties(imageFrameFor(image, "desktop"), "desktop"),
-    ...frameProperties(imageFrameFor(image, "mobile"), "mobile"),
+    ...frameProperties(imageFrameFor(image, "desktop", pageImage), "desktop"),
+    ...frameProperties(imageFrameFor(image, "mobile", pageImage), "mobile"),
   } as CSSProperties;
   return <div className={`site-image-frame ${background ? "site-image-frame-background" : "site-image-frame-inline"} ${className}`.trim()} style={style}>
     <Image

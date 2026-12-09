@@ -196,6 +196,11 @@ test('side-by-side images keep original proportions by default and honor indepen
   assert.deepEqual(appearance.imageFrameFor(framed, 'desktop'), desktop);
   assert.deepEqual(appearance.imageFrameFor(framed, 'mobile'), mobile);
   assert.deepEqual(appearance.imageFrameFor({ ...framed, framing: { desktop } }, 'mobile'), desktop);
+  const desktopOnly = { ...image, framing: { desktop } };
+  assert.deepEqual(appearance.imageFrameFor(desktopOnly, 'desktop', 'home'), desktop);
+  assert.deepEqual(appearance.imageFrameFor(desktopOnly, 'mobile', 'home'), appearance.defaultImageFrame('split'));
+  assert.deepEqual(appearance.imageFrameFor(framed, 'mobile', 'home'), mobile);
+  assert.deepEqual(appearance.imageFrameFor(desktopOnly, 'mobile', 'about'), desktop);
   assert.equal(appearance.pageImagesSchema.safeParse({ home: framed }).success, true);
   assert.equal(appearance.pageImagesSchema.safeParse({ home: { ...framed, framing: { mobile: { ...mobile, y: -1 } } } }).success, false);
 });

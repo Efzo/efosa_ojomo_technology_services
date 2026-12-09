@@ -3,7 +3,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import SiteImage from "@/components/SiteImage";
 import { appearanceInput } from "@/components/admin/SiteImagePicker";
-import { adminImageSrc, defaultImageFrame, imageFrameFor, type ImageFrame, type ImageViewport, type PageImage } from "@/lib/site-appearance";
+import { adminImageSrc, defaultImageFrame, imageFrameFor, type ImageFrame, type ImageViewport, type PageImage, type PageImagePlacement } from "@/lib/site-appearance";
 
 type Drag = { pointerId: number; x: number; y: number; offsetX: number; offsetY: number; overflowX: number; overflowY: number };
 
@@ -11,12 +11,12 @@ function limitPosition(value: number) {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-export default function ImageFramingEditor({ image, disabled, onChange }: {
-  image: PageImage; disabled: boolean; onChange: (framing: PageImage["framing"]) => void;
+export default function ImageFramingEditor({ image, pageImage, disabled, onChange }: {
+  image: PageImage; pageImage: PageImagePlacement; disabled: boolean; onChange: (framing: PageImage["framing"]) => void;
 }) {
   const [viewport, setViewport] = useState<ImageViewport>("desktop");
   const drag = useRef<Drag | null>(null);
-  const frame = imageFrameFor(image, viewport);
+  const frame = imageFrameFor(image, viewport, pageImage);
   const isBackground = image.placement === "background";
   const isCropped = frame.mode !== "original";
   const previewAspect = viewport === "mobile" ? "aspect-[4/5]" : "aspect-video";
@@ -68,7 +68,7 @@ export default function ImageFramingEditor({ image, disabled, onChange }: {
         </>}
       </select>
     </label>
-    {viewport === "mobile" && !image.framing?.mobile && <p className="text-sm text-slate-muted">Mobile uses the desktop framing until you adjust it here.</p>}
+    {viewport === "mobile" && !image.framing?.mobile && <p className="text-sm text-slate-muted">{pageImage === "home" && !isBackground ? "The full photo is shown on mobile until you choose a crop." : "Mobile uses the desktop framing until you adjust it here."}</p>}
     {isCropped && <p className="text-sm text-slate-muted">Drag the image to position it, or use the position sliders.</p>}
     <div
       data-image-framing-preview={viewport}

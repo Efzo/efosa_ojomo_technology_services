@@ -253,6 +253,7 @@
   .public-site .home-page .section-shell { padding-block-start: var(--section-space); }
   .public-site .hero-section { padding-block: 2.125rem 1.5rem; }
   .public-site .hero-with-portrait { gap: 1.25rem; }
+  .public-site .hero-portrait img { height: auto; aspect-ratio: auto; object-fit: contain; }
   .public-site .hero-intro { margin-bottom: 1.25rem; }
   .public-site .hero-actions .editorial-link { min-height: 2.75rem; }
   .public-site .editorial-split, .engagements-catalog, .engagement-offer-body { grid-template-columns: minmax(0, 1fr); }

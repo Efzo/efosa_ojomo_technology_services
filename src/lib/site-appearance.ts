@@ -66,8 +66,10 @@ export function defaultImageFrame(placement: PageImage["placement"]): ImageFrame
   return { mode: placement === "background" ? "cover" : "original", size: 100, zoom: 100, x: 50, y: placement === "background" ? 28 : 50 };
 }
 
-export function imageFrameFor(image: PageImage, viewport: ImageViewport): ImageFrame {
-  const frame = image.framing?.[viewport] ?? image.framing?.desktop ?? defaultImageFrame(image.placement);
+export function imageFrameFor(image: PageImage, viewport: ImageViewport, pageImage?: PageImagePlacement): ImageFrame {
+  const useOriginalOnMobile = viewport === "mobile" && pageImage === "home" && image.placement === "split";
+  const fallback = defaultImageFrame(image.placement);
+  const frame = image.framing?.[viewport] ?? (useOriginalOnMobile ? fallback : image.framing?.desktop ?? fallback);
   if (frame.mode === "original") return frame;
   if (image.placement === "background") return { ...frame, mode: "cover" };
   return frame.mode === "cover" ? { ...frame, mode: "landscape" } : frame;
