@@ -31,13 +31,14 @@ export default async function HomePage() {
   const imageUrl = (url: string) => preview && url.startsWith("/api/media/") ? url.replace("/api/media/", "/api/admin/media/") : url;
   const selectedPortrait = getConsultantPortrait(about, "hero");
   const portrait = { ...selectedPortrait, url: imageUrl(selectedPortrait.url) };
-  const featuredUrl = featured?.images[0];
+  const featuredOverride = images["home-featured"];
+  const featuredUrl = featuredOverride ? undefined : featured?.images[0];
   const mediaId = featuredUrl?.startsWith("/api/media/") ? featuredUrl.split("/").pop() : undefined;
   const media = mediaId ? await publicRead(`media-alt:${mediaId}`, () => prisma.mediaAsset.findUnique({ where: { id: mediaId }, select: { altText: true } })).catch(() => null) : null;
-  const projectImage = featuredUrl ? { url: imageUrl(featuredUrl), alt: media?.altText || `${featured?.title} project screenshot` } : undefined;
+  const projectImage = featuredOverride ?? (featuredUrl ? { url: imageUrl(featuredUrl), alt: media?.altText || `${featured?.title} project screenshot` } : undefined);
   const sections = {
     hero: <><Hero content={content.hero} portrait={portrait} image={images.home} /><Trust logos={logos} /></>,
-    audiences: <AudiencePaths content={content.audiences} />,
+    audiences: <AudiencePaths content={content.audiences} images={images} />,
     pillars: <ServicePillars content={content.pillars} />,
     problems: <section className="section-shell"><div className="section-inner grid gap-8 lg:grid-cols-[.7fr_1fr]"><h2 className="section-title">{content.problems.title}</h2><ol className="problem-list">{content.problems.items.map((item) => <li className="problem-item" key={item}><p className="text-slate-muted">{item}</p></li>)}</ol></div></section>,
     process: <Process content={content.process} />,

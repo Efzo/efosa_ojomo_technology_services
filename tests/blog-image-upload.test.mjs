@@ -113,27 +113,44 @@ test('large images go directly to Blob and attachment retry does not upload the 
   } finally { globalThis.fetch = originalFetch; if (globalThis.crypto !== originalCrypto) globalThis.crypto = originalCrypto; }
 });
 
-test('a company logo can be uploaded without entering a company name or caption', async () => {
-  const originalFetch = globalThis.fetch;
-  let attached;
-  const render = uploader({ label: 'Upload and select', purpose: 'logo', disabled: false, onBusy: () => {}, onUploaded: (image) => { attached = image; } }, {
-    'next-auth/react': { getSession: async () => ({ user: { id: 'owner' } }) },
-    '@vercel/blob/client': { upload: async (_path, _file, options) => {
-      assert.equal(JSON.parse(options.clientPayload).alt, 'Company logo');
-      return { pathname };
-    } },
+for (const purpose of ['logo', 'site']) {
+  test(`PNG, JPG, and JPEG screenshots attach to ${purpose} settings without a separate click`, async () => {
+    const originalFetch = globalThis.fetch;
+    let attached;
+    const types = [];
+    const description = purpose === 'logo' ? 'Company logo' : 'Website image';
+    const render = uploader({ label: 'Upload and select', purpose, disabled: false, onBusy: () => {}, onUploaded: (image) => { attached = image; } }, {
+      'next-auth/react': { getSession: async () => ({ user: { id: 'owner' } }) },
+      '@vercel/blob/client': { upload: async (_path, _file, options) => {
+        types.push(options.contentType);
+        assert.equal(JSON.parse(options.clientPayload).alt, description);
+        return { pathname };
+      } },
+    });
+    globalThis.fetch = async (_url, options) => {
+      assert.equal(JSON.parse(options.body).alt, description);
+      return Response.json({ asset: { id: 'company-logo' } });
+    };
+    try {
+      const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+      const jpeg = new Uint8Array([255, 216, 255, 224]);
+      assert.match(render().file.props.accept, /\.png,\.jpg,\.jpeg/);
+      assert.equal(render().alt, undefined);
+      assert.equal(render().caption, undefined);
+      const screenshots = [
+        new File([png], 'Screenshot.PNG'),
+        new File([jpeg], 'Screenshot.jpg', { type: 'application/octet-stream' }),
+        new File([jpeg], 'Screenshot.jpeg', { type: 'image/jpg' }),
+      ];
+      for (const screenshot of screenshots) {
+        await render().file.props.onChange({ target: { files: [screenshot] } });
+        assert.deepEqual(attached, { url: '/api/media/company-logo', alt: purpose === 'logo' ? description : '', caption: '' });
+        assert.match(render().status.props.children, /save (?:your settings|page images)/i);
+      }
+      assert.deepEqual(types, ['image/png', 'image/jpeg', 'image/jpeg']);
+      await render().file.props.onChange({ target: { files: [new File(['not an image'], 'invalid.jpeg')] } });
+      assert.match(render().status.props.children, /Choose a valid/);
+      assert.equal(types.length, 3);
+    } finally { globalThis.fetch = originalFetch; }
   });
-  globalThis.fetch = async (_url, options) => {
-    assert.equal(JSON.parse(options.body).alt, 'Company logo');
-    return Response.json({ asset: { id: 'company-logo' } });
-  };
-  try {
-    render().file.props.onChange({ target: { files: [new File(['image'], 'logo.png', { type: 'image/png' })] } });
-    assert.equal(render().alt, undefined);
-    assert.equal(render().caption, undefined);
-    assert.equal(render().button.props.disabled, false);
-    await render().button.props.onClick();
-    assert.deepEqual(attached, { url: '/api/media/company-logo', alt: 'Company logo', caption: '' });
-    assert.match(render().status.props.children, /Save your settings/);
-  } finally { globalThis.fetch = originalFetch; }
-});
+}

@@ -2,15 +2,18 @@ import { z } from "zod";
 
 export const companyLogosKey = "trust.logos";
 export const pageImagesKey = "appearance.pageImages";
-export const pageImagePlacementNames = {
-  home: "Homepage hero",
-  "for-businesses": "Business owner landing page",
-  "for-founders": "Founder landing page",
-  services: "Services page",
-  about: "About page",
-  "case-studies": "Case Studies page",
+export const pageImagePlacements = {
+  home: { label: "Homepage hero", href: "/" },
+  "home-business": { label: "Homepage business owner card", href: "/#audience-paths", fixed: true },
+  "home-founder": { label: "Homepage founder card", href: "/#audience-paths", fixed: true },
+  "home-featured": { label: "Homepage featured work", href: "/#featured-work", fixed: true },
+  "for-businesses": { label: "Business Owner landing page hero", href: "/for-businesses" },
+  "for-founders": { label: "Founder landing page hero", href: "/for-founders" },
+  services: { label: "Services page hero", href: "/services" },
+  about: { label: "About page hero", href: "/about" },
+  "case-studies": { label: "Case Studies page hero", href: "/case-studies" },
 } as const;
-export type PageImagePlacement = keyof typeof pageImagePlacementNames;
+export type PageImagePlacement = keyof typeof pageImagePlacements;
 
 export const bundledSiteImages = [
   { url: "/photos/Efzo_Consultant.png", name: "Consulting session", alt: "Efosa Ojomo speaking during a consulting discussion" },
@@ -45,7 +48,7 @@ const pageImageSchema = z.object({
   placement: z.enum(["split", "background"]).default("split"),
 });
 export type PageImage = z.infer<typeof pageImageSchema>;
-export const pageImagesSchema = z.partialRecord(z.enum(Object.keys(pageImagePlacementNames) as PageImagePlacement[]), pageImageSchema);
+export const pageImagesSchema = z.partialRecord(z.enum(Object.keys(pageImagePlacements) as PageImagePlacement[]), pageImageSchema);
 export type PageImages = z.infer<typeof pageImagesSchema>;
 
 export const defaultPageImages: PageImages = {
@@ -71,7 +74,7 @@ export function readCompanyLogos(value: unknown): CompanyLogo[] {
 export function readPageImages(value: unknown): PageImages {
   if (value === undefined || value === null) return defaultPageImages;
   const input = unpackSetting(value);
-  return Object.fromEntries(Object.keys(pageImagePlacementNames).flatMap((key) => {
+  return Object.fromEntries(Object.keys(pageImagePlacements).flatMap((key) => {
     const parsed = pageImageSchema.safeParse((input as Record<string, unknown> | undefined)?.[key]);
     return parsed.success ? [[key, parsed.data]] : [];
   }));

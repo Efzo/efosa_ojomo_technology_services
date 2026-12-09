@@ -12,6 +12,7 @@
   --ink: #12263a;
   --quiet: #52606d;
   --brand: #1f6091;
+  --wordmark-end: #126987;
   --rule: #d6dce0;
   --midnight: var(--canvas);
   --midnight-rgb: 247 247 243;
@@ -44,6 +45,7 @@
   --ink: #f2f5f8;
   --quiet: #b9c6d3;
   --brand: #91c9ee;
+  --wordmark-end: #66d6ef;
   --rule: #39526a;
   --midnight-rgb: 16 30 44;
   --slate-deep-rgb: 23 43 64;
@@ -109,14 +111,34 @@
   position: sticky;
   top: 0;
   padding: 0;
+  background: var(--canvas);
+  border-bottom: 1px solid transparent;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.public-site .site-navigation:is([data-scrolled="true"], [data-menu-open="true"]) {
   background: var(--surface);
-  border-bottom: 1px solid var(--rule);
+  border-bottom-color: var(--rule);
 }
 .public-site .site-navigation-inner { max-width: calc(var(--site-width) + 2 * var(--site-gutter)); padding-inline: var(--site-gutter); }
 .public-site .site-nav-surface { border: 0; border-radius: 0; background: var(--surface); box-shadow: none; backdrop-filter: none; }
-.public-site .site-nav-surface:not(#public-navigation-menu) { min-height: clamp(4.4rem, 6vw, 5.25rem); padding: .5rem 0; gap: .75rem; }
+.public-site .site-nav-surface:not(#public-navigation-menu) { min-height: clamp(4.4rem, 6vw, 5.25rem); padding: .5rem 0; gap: .75rem; background: transparent; }
 .public-site .site-wordmark { font-family: var(--heading-font); font-size: clamp(1.12rem, 1.55vw, 1.4rem); font-weight: 800; }
 .public-site .site-wordmark-symbol { width: clamp(3.25rem, 5.4vw, 4.75rem); }
+.public-site .site-wordmark-name { color: var(--ink); }
+@supports (background-clip: text) {
+  .public-site .site-wordmark-name {
+    background-image: linear-gradient(108deg, var(--ink), var(--wordmark-end));
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .public-site .site-wordmark-name { background-image: none; color: LinkText; }
+  .public-site .site-navigation:is([data-scrolled="true"], [data-menu-open="true"]) { border-bottom-color: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .site-navigation { transition: none; }
+}
 .public-site .site-wordmark-description { font-size: clamp(.65rem, .88vw, .75rem); letter-spacing: .025em; }
 .public-site .site-footer img { border-radius: .25rem; }
 .public-site .site-navigation-links { gap: clamp(.75rem, 1.2vw, 1.2rem); font-size: .875rem; }

@@ -7,7 +7,7 @@ export default function FeaturedProject({ content, image }: {
   image?: { url: string; alt: string };
 }) {
   return (
-    <section className="section-shell section-tint">
+    <section id="featured-work" className="section-shell section-tint scroll-mt-24">
       <div className="section-inner editorial-split">
         <div>
           <p className="section-eyebrow mb-4">{content.category}</p>

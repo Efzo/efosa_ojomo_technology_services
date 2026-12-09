@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
+import { act, createElement } from 'react';
+import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 function load(file, mocks = {}) {
   const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const exports = {};
   new Function('require', 'exports', js)((id) => id in mocks ? mocks[id] : require(id), exports);
   return exports;
@@ -85,4 +87,85 @@ test('private Blob access requires a matching saved page image or logo', async (
   records.delete(companyLogosKey);
   assert.equal((await request()).status, 404);
   assert.equal(reads, 2);
+});
+
+test('saving logos identifies and opens the incomplete row, then saves the full list after an image is attached', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  const previous = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
+  const { createRoot } = require('react-dom/client');
+  const calls = [];
+  const editor = load('src/components/admin/TrustLogosEditor.tsx', {
+    '@/lib/site-appearance': appearance,
+    '@/components/admin/SiteImagePicker': {
+      __esModule: true,
+      default: ({ onChange }) => createElement('button', { onClick: () => onChange('/api/media/replacement', 'Company logo') }, 'Attach test image'),
+      saveSiteAppearance: async (...args) => { calls.push(args); return 'Company logos saved.'; },
+    },
+  }).default;
+  const root = createRoot(document.querySelector('#root'));
+  const original = { name: 'First company', logoUrl: '/api/media/original', alt: '' };
+  try {
+    await act(async () => root.render(createElement(editor, {
+      logos: [original, { name: 'Second company', logoUrl: '', alt: '' }],
+      assets: [],
+      canEdit: true,
+    })));
+    const [first, second] = document.querySelectorAll('details');
+    const save = [...document.querySelectorAll('button')].find((item) => item.textContent === 'Save company logos');
+    assert.match(first.querySelector('summary').textContent, /Image selected/);
+    assert.match(second.querySelector('summary').textContent, /Image needed/);
+    await act(async () => save.click());
+    assert.match(document.querySelector('[role="alert"]').textContent, /Second company/);
+    assert.equal(second.open, true);
+    assert.equal(document.activeElement, second.querySelector('summary'));
+    assert.deepEqual(calls, []);
+
+    await act(async () => second.querySelector('button').click());
+    await act(async () => save.click());
+    assert.deepEqual(calls, [['logos', [original, { name: 'Second company', logoUrl: '/api/media/replacement', alt: 'Company logo' }]]]);
+    assert.equal(document.querySelector('[role="status"]').textContent, 'Company logos saved.');
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    Object.assign(globalThis, previous);
+  }
+});
+
+test('page images report the changed section only after save succeeds and prevent an empty save', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  const previous = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
+  const { createRoot } = require('react-dom/client');
+  const calls = [];
+  const editor = load('src/components/admin/PageImagesEditor.tsx', {
+    '@/lib/site-appearance': appearance,
+    '@/components/admin/SiteImagePicker': {
+      __esModule: true,
+      default: ({ onChange }) => createElement('button', { onClick: () => onChange('/api/media/screenshot', 'Office') }, 'Attach test screenshot'),
+      saveSiteAppearance: async (...args) => { calls.push(args); if (calls.length === 1) throw Error('Try again.'); },
+    },
+  }).default;
+  const root = createRoot(document.querySelector('#root'));
+  try {
+    await act(async () => root.render(createElement(editor, { images: appearance.defaultPageImages, assets: [], canEdit: true })));
+    const save = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Save page images');
+    const owner = [...document.querySelectorAll('details')].find((row) => row.textContent.startsWith('Business Owner landing page hero'));
+    assert.equal(save.disabled, true);
+    assert.match(owner.querySelector('summary').textContent, /No custom image/);
+    await act(async () => owner.querySelector('button').click());
+    assert.match(owner.querySelector('summary').textContent, /Unsaved change/);
+    await act(async () => save.click());
+    assert.match(document.querySelector('[role="alert"]').textContent, /Try again/);
+    assert.match(owner.querySelector('summary').textContent, /Unsaved change/);
+    await act(async () => save.click());
+    assert.deepEqual(calls[1], ['images', { ...appearance.defaultPageImages, 'for-businesses': { url: '/api/media/screenshot', alt: 'Office', placement: 'split' } }]);
+    assert.match(document.querySelector('[role="status"]').textContent, /saved for Business Owner landing page hero/);
+    assert.match(owner.querySelector('summary').textContent, /Saved image/);
+    assert.equal(save.disabled, true);
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    Object.assign(globalThis, previous);
+  }
 });
