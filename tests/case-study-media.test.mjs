@@ -113,10 +113,12 @@ test('case studies hide missing narrative sections without inventing project evi
   });
   const render = async () => renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug: study.slug }) }));
   const minimal = await render();
-  assert.match(minimal, /Project Overview/);
+  assert.equal([...minimal.matchAll(/Verified project summary\./g)].length, 1);
   for (const heading of ['Product Objectives', 'My Role and Responsibilities', 'Technical Architecture', 'Business Problem', 'Implementation Approach', 'Technical Trade-offs', 'Challenges and Solutions', 'Outcomes and Lessons Learned', 'Project Details', 'Technology Stack']) assert.ok(!minimal.includes(heading), heading);
   assert.doesNotMatch(minimal, /pending verification/);
-  study = { ...study, role: 'Engineering', details: { tradeoffs: 'Verified design decision.', features: ['Verified feature'], lessons: 'Documented lesson.' } };
+  study = { ...study, businessProblem: 'Documented problem.', role: 'Engineering', requirements: 'Documented objectives.', outcomes: 'Documented outcome.', details: { tradeoffs: 'Verified design decision.', features: ['Verified feature'], lessons: 'Documented lesson.' } };
   const populated = await render();
   for (const value of ['My Role and Responsibilities', 'Engineering', 'Technical Trade-offs', 'Verified design decision.', 'Product Features', 'Verified feature', 'Documented lesson.']) assert.ok(populated.includes(value), value);
+  const positions = ['Business Problem', 'My Role and Responsibilities', 'Outcomes and Lessons Learned', 'Product Objectives'].map((heading) => populated.indexOf(heading));
+  assert.ok(positions.every((position, index) => position !== -1 && (index === 0 || position > positions[index - 1])));
 });

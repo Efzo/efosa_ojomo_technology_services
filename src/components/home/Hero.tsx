@@ -19,7 +19,7 @@ export default function Hero({ content, portrait, image }: HeroProps) {
         <span className="section-eyebrow">{content.eyebrow}</span>
         <h1 className="hero-title">{content.title}</h1>
         <p className="hero-intro">{content.subheadline}</p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="hero-actions flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href={content.primaryHref ?? "/book"} className="btn-primary">{content.primaryCta}<span aria-hidden="true">↗</span></Link>
           <Link href="/services" className="editorial-link">{content.secondaryCta}</Link>
           <Link href={content.contactHref ?? "/contact"} className="editorial-link">{content.contactCta ?? "Contact"}</Link>

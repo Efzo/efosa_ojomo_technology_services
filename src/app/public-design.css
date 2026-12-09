@@ -249,6 +249,12 @@
   .public-site .hero-portrait { justify-self: start; max-width: 24rem; }
 }
 @media (max-width: 767px) {
+  .public-site .home-page { --section-space: 2.75rem; }
+  .public-site .home-page .section-shell { padding-block-start: var(--section-space); }
+  .public-site .hero-section { padding-block: 2.125rem 1.5rem; }
+  .public-site .hero-with-portrait { gap: 1.25rem; }
+  .public-site .hero-intro { margin-bottom: 1.25rem; }
+  .public-site .hero-actions .editorial-link { min-height: 2.75rem; }
   .public-site .editorial-split, .engagements-catalog, .engagement-offer-body { grid-template-columns: minmax(0, 1fr); }
   .engagements-rail { position: static; }
   .engagements-jump { display: flex; flex-wrap: wrap; gap: 0 1rem; }
@@ -256,6 +262,8 @@
   .public-site .editorial-row.editorial-split { gap: .65rem; }
 }
 @media (max-width: 479px) {
+  .public-site .hero-actions { column-gap: 1.25rem; row-gap: .25rem; }
+  .public-site .hero-actions .btn-primary { flex-basis: 100%; }
   .public-site .site-wordmark { gap: .5rem; }
   .engagement-offer-summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name icon" "price icon"; padding-inline: .2rem; }
   .engagement-offer-body { padding-inline: .2rem; }

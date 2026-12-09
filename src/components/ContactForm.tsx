@@ -124,22 +124,16 @@ export default function ContactForm({ budgetOptions, services, initialService, o
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <label className="space-y-2 text-sm font-medium text-slate-muted">Full Name
-                  <input name="name" required value={values.name} onChange={(event) => update("name", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="Jane Doe" />
+                  <input name="name" autoComplete="name" required value={values.name} onChange={(event) => update("name", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="Jane Doe" />
                 </label>
                 <label className="space-y-2 text-sm font-medium text-slate-muted">Business Email
-                  <input name="email" type="email" required value={values.email} onChange={(event) => update("email", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="jane@company.com" />
+                  <input name="email" type="email" autoComplete="email" required value={values.email} onChange={(event) => update("email", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="jane@company.com" />
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <label className="space-y-2 text-sm font-medium text-slate-muted">Company Name
-                  <input name="company" required value={values.company} onChange={(event) => update("company", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="Company name" />
-                </label>
-                <label className="space-y-2 text-sm font-medium text-slate-muted">Company Website <span className="font-normal">(optional)</span>
-                  <input name="website" type="url" inputMode="url" value={values.website} onChange={(event) => update("website", event.target.value)} aria-invalid={Boolean(fieldErrors.website)} aria-describedby={fieldErrors.website ? "website-error" : undefined} className={`mt-2 w-full rounded-xl border bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric ${fieldErrors.website ? "border-red-400" : "border-glass"}`} placeholder="https://company.com" />
-                  {fieldErrors.website && <span id="website-error" className="block text-xs text-red-300">{fieldErrors.website}</span>}
-                </label>
-              </div>
+              <label className="block space-y-2 text-sm font-medium text-slate-muted">Company Name
+                <input name="company" autoComplete="organization" required value={values.company} onChange={(event) => update("company", event.target.value)} className="mt-2 w-full rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric" placeholder="Company name" />
+              </label>
 
               <label className="block space-y-2 text-sm font-medium text-slate-muted">Engagement of Interest
                 <select name="service" required value={values.service} onChange={(event) => update("service", event.target.value)} className="mt-2 w-full appearance-none rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric">
@@ -155,15 +149,20 @@ export default function ContactForm({ budgetOptions, services, initialService, o
 
               <div className="absolute -left-[10000px]" aria-hidden="true"><label htmlFor="bot-field">Leave this field empty</label><input id="bot-field" name="bot-field" tabIndex={-1} autoComplete="off" /></div>
 
+              <label className="block space-y-2 text-sm font-medium text-slate-muted">Expected Timeline
+                <select name="timeline" required value={values.timeline} onChange={(event) => update("timeline", event.target.value)} className="mt-2 w-full appearance-none rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric">
+                  <option value="immediate" className="bg-midnight">Immediate (1-4 weeks)</option>
+                  <option value="short-term" className="bg-midnight">Short-term (1-3 months)</option>
+                  <option value="long-term" className="bg-midnight">Long-term (3+ months)</option>
+                </select>
+              </label>
+
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <label className="space-y-2 text-sm font-medium text-slate-muted">Expected Timeline
-                  <select name="timeline" required value={values.timeline} onChange={(event) => update("timeline", event.target.value)} className="mt-2 w-full appearance-none rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric">
-                    <option value="immediate" className="bg-midnight">Immediate (1-4 weeks)</option>
-                    <option value="short-term" className="bg-midnight">Short-term (1-3 months)</option>
-                    <option value="long-term" className="bg-midnight">Long-term (3+ months)</option>
-                  </select>
+                <label className="space-y-2 text-sm font-medium text-slate-muted">Company Website <span className="font-normal">(optional)</span>
+                  <input name="website" type="url" inputMode="url" autoComplete="url" value={values.website} onChange={(event) => update("website", event.target.value)} aria-invalid={Boolean(fieldErrors.website)} aria-describedby={fieldErrors.website ? "website-error" : undefined} className={`mt-2 w-full rounded-xl border bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric ${fieldErrors.website ? "border-red-400" : "border-glass"}`} placeholder="https://company.com" />
+                  {fieldErrors.website && <span id="website-error" className="block text-xs text-red-300">{fieldErrors.website}</span>}
                 </label>
-                <label className="space-y-2 text-sm font-medium text-slate-muted">Estimated Budget Range
+                <label className="space-y-2 text-sm font-medium text-slate-muted">Estimated Budget Range <span className="font-normal">(optional)</span>
                   <select name="budget" value={values.budget} onChange={(event) => update("budget", event.target.value)} className="mt-2 w-full appearance-none rounded-xl border border-glass bg-white/5 px-4 py-3 text-white outline-none transition-all focus:border-electric">
                     {budgetOptions.map((option) => <option key={option.value} value={option.value} className="bg-midnight">{option.label}</option>)}
                     <option value="custom" className="bg-midnight">Other / custom amount</option>

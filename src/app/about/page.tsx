@@ -6,7 +6,7 @@ import PagePreviewBanner from "@/components/admin/PagePreviewBanner";
 import Image from "next/image";
 
 export const dynamic = "force-dynamic";
-const headingClass = "text-2xl font-semibold tracking-tight sm:text-3xl";
+const headingClass = "scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl";
 function Paragraphs({ items }: { items: string[] }) {
   return <div className="space-y-4 text-base leading-8 text-slate-muted">{items.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>;
 }
@@ -15,15 +15,24 @@ export default async function AboutPage() {
   const content = await getManagedPageContent("about");
   const portrait = getConsultantPortrait(content, "about");
   const imageUrl = portraitPreviewUrl(portrait.url, await canPreviewPages());
+  const sectionLinks = [
+    { id: "founder-heading", label: content.founderHeading },
+    ...(content.audiences.cards.length ? [{ id: "audiences-heading", label: content.audiences.heading }] : []),
+    ...(content.capabilities.cards.length ? [{ id: "capabilities-heading", label: content.capabilities.heading }] : []),
+    ...(content.approach.steps.length ? [{ id: "approach-heading", label: content.approach.heading }] : []),
+  ];
 
   return <main className="min-h-screen bg-midnight px-6 pb-20 pt-36 text-platinum">
     <PagePreviewBanner slug="about" />
-    <div className="section-inner space-y-14 sm:space-y-20">
+    <div className="section-inner space-y-10 sm:space-y-20">
       <section className="space-y-8" aria-labelledby="about-heading">
         <PageHeader page="about">
           <h1 id="about-heading" className="text-4xl font-semibold tracking-tight md:text-6xl">{content.headline}</h1>
           <p className="text-xl font-medium leading-relaxed text-cyan-ai sm:text-2xl">{content.tagline}</p>
         </PageHeader>
+        <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-1 border-y border-glass py-2 md:hidden">
+          {sectionLinks.map(({ id, label }) => <a key={id} href={`#${id}`} className="editorial-link min-h-11">{label}</a>)}
+        </nav>
         {content.introduction.length > 0 && <div className="editorial-split">
           <h2 className={headingClass}>{content.introductionHeading}</h2>
           <div className="space-y-5"><Paragraphs items={content.introduction} />
@@ -36,9 +45,12 @@ export default async function AboutPage() {
         <div className="grid items-start gap-10 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <div><h3 className="text-2xl font-semibold">{content.founderName}</h3><p className="mt-3 text-sm leading-7 text-electric">{content.founderRole}</p></div>
-            <Paragraphs items={content.bio.slice(0, 3)} />
+            <Paragraphs items={content.bio.slice(0, 1)} />
             <blockquote className="border-l-2 border-electric py-2 pl-5 text-xl font-medium leading-8">{content.founderPrinciple}</blockquote>
-            <Paragraphs items={content.bio.slice(3)} />
+            {content.bio.length > 1 && <details className="engagement-offer">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">More about the founder</summary>
+              <div className="pb-4"><Paragraphs items={content.bio.slice(1)} /></div>
+            </details>}
           </div>
           <aside className="space-y-6">
             <figure className="about-portrait"><Image src={imageUrl} alt={portrait.alt} width={600} height={800} sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) 384px, 310px" unoptimized={!imageUrl.startsWith("/photos/")} className="h-auto w-full rounded-sm" /><figcaption>{content.founderName}</figcaption></figure>
