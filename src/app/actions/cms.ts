@@ -330,17 +330,27 @@ export async function updateNavigationItems(input: unknown) {
 }
 
 export async function updatePricingPlans(input: unknown) {
-  await requireRole(["OWNER", "EDITOR"]);
+  const { session } = await requireRole(["OWNER", "EDITOR"]);
   const parsed = pricingPlansSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Each offer needs a unique slug ID, name, description, model, CTA, and valid deliverables. Visible prices cannot be blank." };
   const value = parsed.data;
   if (!dbReady()) setDemoSiteSetting(pricingCatalogKey, JSON.stringify(value));
-  else await prisma.siteSetting.upsert({ where: { key: pricingCatalogKey }, update: { value: value as Prisma.InputJsonValue }, create: { key: pricingCatalogKey, value: value as Prisma.InputJsonValue } });
-  await audit("pricing.updated", pricingCatalogKey);
+  else {
+    const actorId = (session?.user as { id?: string } | undefined)?.id ?? null;
+    await prisma.$transaction(async (tx) => {
+      await tx.siteSetting.upsert({
+        where: { key: pricingCatalogKey },
+        update: { value: value as Prisma.InputJsonValue },
+        create: { key: pricingCatalogKey, value: value as Prisma.InputJsonValue },
+      });
+      await tx.auditEvent.create({ data: { action: "pricing.updated", target: pricingCatalogKey, actorId } });
+    });
+  }
   revalidatePath("/engagements");
   revalidatePath("/");
   revalidatePath("/pricing");
   revalidatePath("/contact");
+  revalidatePath("/services/[slug]", "page");
   revalidatePath("/admin/packages");
   return { success: true, message: "Engagements & Pricing updated." };
 }

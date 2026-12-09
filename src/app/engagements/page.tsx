@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import ManagedPageCTA from "@/components/ManagedPageCTA";
@@ -5,7 +6,7 @@ import PagePreviewBanner from "@/components/admin/PagePreviewBanner";
 import RevealEngagement from "@/components/RevealEngagement";
 import { getManagedPageContent, managedPageMetadata } from "@/lib/managed-pages";
 import { getPricingPlans } from "@/lib/site-settings";
-import { pricingCtaHref } from "@/data/pricing";
+import { pricingCtaHref, pricingModelLabel } from "@/data/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,10 @@ const engagementTypes = [
 export default async function EngagementsPage() {
   const [content, plans] = await Promise.all([getManagedPageContent("engagements"), getPricingPlans()]);
   const published = plans.filter((plan) => plan.isPublished !== false);
-  const groups = engagementTypes
-    .map((group) => ({ ...group, plans: published.filter((plan) => plan.type === group.type) }))
-    .filter((group) => group.plans.length > 0);
+  const typeLinks = engagementTypes.flatMap((group) => {
+    const first = published.find((plan) => plan.type === group.type);
+    return first ? [{ ...group, firstId: first.id }] : [];
+  });
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -47,22 +49,26 @@ export default async function EngagementsPage() {
           <p className="section-intro">{content.description}</p>
         </header>
 
-        {groups.length === 0 ? <p className="empty-editorial text-slate-muted">{content.emptyText}</p> : (
+        {published.length === 0 ? <p className="empty-editorial text-slate-muted">{content.emptyText}</p> : (
           <div className="engagements-catalog">
             <aside className="engagements-rail">
-              <nav aria-label="Engagement types" className="engagements-jump">
-                {groups.map((group) => <a key={group.anchor} href={`#engagement-type_${group.anchor}`}>{group.title}</a>)}
+              <nav aria-label="Jump to the first offer of each engagement type" className="engagements-jump">
+                {typeLinks.map((group) => <a key={group.anchor} href={`#engagement-type_${group.anchor}`}>{group.title}</a>)}
               </nav>
               <p className="engagements-price-note text-sm text-slate-muted">{content.priceNotice}</p>
             </aside>
             <div className="min-w-0">
-              {groups.map((group) => (
-                <section key={group.type} id={`engagement-type_${group.anchor}`} className="engagement-group" aria-labelledby={`engagement-heading-${group.anchor}`}>
-                  <h2 id={`engagement-heading-${group.anchor}`} className="mb-3 text-xl sm:text-2xl">{group.title}</h2>
-                  {group.plans.map((plan) => (
-                    <details id={plan.id} key={plan.id} data-engagement-offer className="engagement-offer group">
+              <section aria-label="Offers" className="border-b border-glass">
+                {published.map((plan) => {
+                  const typeLink = typeLinks.find((group) => group.firstId === plan.id);
+                  return <Fragment key={plan.id}>
+                    {typeLink && <span id={`engagement-type_${typeLink.anchor}`} className="block scroll-mt-28" />}
+                    <details id={plan.id} data-engagement-offer className="engagement-offer group">
                       <summary className="engagement-offer-summary [&::-webkit-details-marker]:hidden">
-                        <span className="engagement-offer-name">{plan.name}</span>
+                        <span className="engagement-offer-name">
+                          {plan.name}
+                          <span className="mt-1 block font-sans text-xs font-normal text-slate-muted">{pricingModelLabel(plan)}</span>
+                        </span>
                         <span className="engagement-offer-price">{plan.showPrice === true && plan.price ? plan.price : "Request a tailored quote"}</span>
                         <Plus aria-hidden="true" className="engagement-offer-icon size-5" />
                       </summary>
@@ -90,9 +96,9 @@ export default async function EngagementsPage() {
                         </div>
                       </div>
                     </details>
-                  ))}
-                </section>
-              ))}
+                  </Fragment>;
+                })}
+              </section>
 
               <details className="engagement-offer mt-10">
                 <summary className="engagement-offer-summary engagement-scope-summary [&::-webkit-details-marker]:hidden">
@@ -106,7 +112,7 @@ export default async function EngagementsPage() {
             </div>
           </div>
         )}
-        {groups.length === 0 && <p className="mt-5 text-sm text-slate-muted">{content.priceNotice}</p>}
+        {published.length === 0 && <p className="mt-5 text-sm text-slate-muted">{content.priceNotice}</p>}
         <ManagedPageCTA content={content.cta} />
       </div>
     </main>

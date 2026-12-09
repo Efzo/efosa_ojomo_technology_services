@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { JSDOM } from 'jsdom';
 const require = createRequire(import.meta.url);
 function load(file, mocks = {}) {
   const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -43,27 +44,28 @@ test('pricing validation rejects duplicate anchors, unsafe IDs, missing visible 
 
 test('public cards and structured data respect publication and price visibility', async () => {
   const visible = { ...offers[1], price: 'Starting at $2,500', showPrice: false, name: 'Public </script><script> marker' };
+  const published = [offers[8], offers[2], visible];
   const page = load('src/app/engagements/page.tsx', {
     'next/link': ({ href, children, ...props }) => createElement('a', { ...props, href }, children),
     '@/components/ManagedPageCTA': () => null,
     '@/components/admin/PagePreviewBanner': () => null,
     '@/components/RevealEngagement': () => null,
     '@/lib/managed-pages': { getManagedPageContent: async () => defaults.engagements },
-    '@/lib/site-settings': { getPricingPlans: async () => [visible, { ...offers[2], isPublished: false }] },
+    '@/lib/site-settings': { getPricingPlans: async () => [...published, { ...offers[3], isPublished: false }] },
     '@/data/pricing': pricing,
   });
   const html = renderToStaticMarkup(await page.default());
   assert.ok(!html.includes('$2,500'));
-  assert.ok(!html.includes('Website Care &amp; Maintenance'));
+  assert.ok(!html.includes(`id="${offers[3].id}"`));
+  assert.deepEqual([...html.matchAll(/<details id="([^"]+)" data-engagement-offer/g)].map((match) => match[1]), published.map((offer) => offer.id));
   assert.ok(html.includes('href="/contact?offer=business-website"'));
   assert.match(html, /<details id="business-website" data-engagement-offer="true"/);
   assert.ok(html.includes('Statement of Work'));
   const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
   assert.ok(!json.includes('</script>'));
   const data = JSON.parse(json);
-  assert.equal(data.itemListElement.length, 1);
-  assert.equal(data.itemListElement[0].item.name, visible.name);
-  assert.equal(data.itemListElement[0].item.offers, undefined);
+  assert.deepEqual(data.itemListElement.map(({ item }) => item.name), published.map((offer) => offer.name));
+  assert.equal(data.itemListElement.at(-1).item.offers, undefined);
 });
 
 test('CMS changes persist all fields, refresh public consumers, and enforce roles', async () => {
@@ -74,6 +76,7 @@ test('CMS changes persist all fields, refresh public consumers, and enforce role
     user: { findUnique: async () => ({ role }) },
     siteSetting: { upsert: async ({ update }) => { databaseValue = update.value; } },
     auditEvent: { create: async () => ({}) },
+    $transaction: (callback) => callback(prisma),
   };
   const cms = load('src/app/actions/cms.ts', {
     'next-auth': { getServerSession: async () => ({ user: { role, email: 'owner@example.com' } }) },
@@ -92,8 +95,11 @@ test('CMS changes persist all fields, refresh public consumers, and enforce role
     assert.equal((await cms.updatePricingPlans([offers[0], offers[0]])).success, false);
     assert.equal(stored, before);
     Object.assign(process.env, { DEMO_MODE: 'false', DATABASE_URL: 'postgresql://test' });
-    assert.equal((await cms.updatePricingPlans(offers)).success, true);
-    assert.deepEqual(databaseValue, pricing.pricingPlansSchema.parse(offers));
+    const reordered = [offers[8], offers[2], offers[0]];
+    assert.equal((await cms.updatePricingPlans(reordered)).success, true);
+    assert.deepEqual(databaseValue, pricing.pricingPlansSchema.parse(reordered));
+    assert.equal((await cms.updatePricingPlans([])).success, true);
+    assert.deepEqual(databaseValue, []);
     role = 'VIEWER';
     await assert.rejects(cms.updatePricingPlans(offers), /Unauthorized/);
   } finally { process.env = original; }
@@ -107,6 +113,8 @@ test('saved CMS offers and navigation are read without replacing custom content'
     const custom = [{ ...offers[2], price: 'Starting at $4,000 per engagement', showPrice: false, isPublished: false }];
     settings.setDemoSiteSetting(pricing.pricingCatalogKey, JSON.stringify(custom));
     assert.deepEqual(await settings.getPricingPlans(), pricing.pricingPlansSchema.parse(custom));
+    settings.setDemoSiteSetting(pricing.pricingCatalogKey, '[]');
+    assert.deepEqual(await settings.getPricingPlans(), []);
     settings.setDemoSiteSetting('navigation.items', JSON.stringify([{ label: 'My custom page', href: '/about' }, { label: 'Old pricing', href: '/pricing' }, { label: 'Engagements', href: '/engagements' }]));
     assert.deepEqual(await settings.getNavigationItems(), [{ label: 'My custom page', href: '/about' }, { label: 'Engagements & Pricing', href: '/engagements' }]);
   } finally { process.env = original; }
@@ -129,6 +137,70 @@ test('legacy pricing is retained and saved unified offers override the business 
 
 const consulting = JSON.parse(readFileSync(new URL('../src/data/consulting.json', import.meta.url)));
 const serviceData = load('src/data/services.ts', { './consulting.json': consulting });
+
+test('offer editor adds an open draft, keeps card state with its offer, and saves display order and deletions', async () => {
+  const dom = new JSDOM('<div id="root"></div>');
+  const previous = { window: globalThis.window, document: globalThis.document, confirm: globalThis.confirm, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, confirm: () => true, IS_REACT_ACT_ENVIRONMENT: true });
+  const { createRoot } = require('react-dom/client');
+  const saved = [];
+  const editor = load('src/components/admin/PricingEditor.tsx', {
+    'next/link': ({ href, children, ...props }) => createElement('a', { ...props, href }, children),
+    '@/app/actions/cms': {
+      updatePricingPlans: async (plans) => {
+        saved.push(plans);
+        return { success: saved.length > 1, message: saved.length > 1 ? 'Saved' : 'Try again' };
+      },
+    },
+    '@/data/services': serviceData, '@/data/pricing': pricing,
+  });
+  const root = createRoot(document.querySelector('#root'));
+  const click = async (label) => {
+    const button = [...document.querySelectorAll('button')].find((item) => (item.getAttribute('aria-label') || item.textContent) === label);
+    assert.ok(button, label);
+    await act(async () => button.click());
+  };
+  const type = async (input, value) => {
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value);
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    });
+  };
+  const cards = () => [...document.querySelectorAll('article details')];
+  try {
+    const initial = [...offers, ...offers.slice(0, 3).map((plan) => ({ ...plan, id: `extra-${plan.id}`, name: `Extra ${plan.name}` }))];
+    await act(async () => root.render(createElement(editor.default, { plans: initial })));
+    assert.ok(cards().every((card) => !card.open));
+    const [first, second] = cards();
+    await act(async () => second.querySelector('summary').click());
+    await click(`Move ${offers[1].name} up`);
+    assert.equal(cards()[0], second);
+    assert.equal(second.open, true);
+    assert.equal(first.open, false);
+    await click('Add offer');
+    assert.equal(cards().length, 13);
+    const draft = cards().at(-1);
+    assert.equal(draft.open, true);
+    assert.equal(document.activeElement, draft.querySelector('input'));
+    await click('Save offers');
+    assert.equal(saved.length, 0);
+    assert.match(document.querySelector('[role="status"]').textContent, /Offer 13.*Name/);
+    await type(draft.querySelector('input'), 'New test engagement');
+    await type(draft.querySelector('textarea'), 'A complete description for the new offer.');
+    await click(`Delete ${offers[0].name}`);
+    await click('Save offers');
+    assert.match(document.querySelector('[role="status"]').textContent, /Try again/);
+    assert.equal(cards().at(-1), draft);
+    await click('Save offers');
+    assert.deepEqual(saved[1].map((plan) => plan.id).slice(0, -1), [offers[1].id, ...initial.slice(2).map((plan) => plan.id)]);
+    assert.equal(saved[1].at(-1).isPublished, false);
+    assert.equal(saved[1].at(-1).name, 'New test engagement');
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    Object.assign(globalThis, previous);
+  }
+});
 test('legacy services are omitted from listings, while legacy links resolve to published current capabilities', async () => {
   const original = { ...process.env };
   Object.assign(process.env, { DEMO_MODE: 'false', DATABASE_URL: 'postgresql://test' });

@@ -28,9 +28,14 @@ export const pricingPlanSchema = z.object({
   ctaDestination: z.enum(["book", "contact"]).default("contact"),
   serviceSlug: z.string().trim().regex(/^$|^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).default(""),
 });
-export const pricingPlansSchema = z.array(pricingPlanSchema).min(1).max(12)
-  .refine((plans) => new Set(plans.map((plan) => plan.id)).size === plans.length, "Offer IDs must be unique.")
-  .refine((plans) => plans.every((plan) => !plan.showPrice || Boolean(plan.price)), "Add a price before making it visible.");
+export const pricingPlansSchema = z.array(pricingPlanSchema).superRefine((plans, context) => {
+  const ids = new Set<string>();
+  plans.forEach((plan, index) => {
+    if (ids.has(plan.id)) context.addIssue({ code: "custom", path: [index, "id"], message: "Offer IDs must be unique." });
+    ids.add(plan.id);
+    if (plan.showPrice && !plan.price) context.addIssue({ code: "custom", path: [index, "price"], message: "Add a price before making it visible." });
+  });
+});
 export const pricingPlans = offers as PricingPlan[];
 export function pricingCtaHref(plan: PricingPlan) {
   return plan.ctaDestination === "book" ? "/book" : `/contact?offer=${encodeURIComponent(plan.id)}`;
