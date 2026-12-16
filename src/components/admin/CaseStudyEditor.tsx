@@ -5,7 +5,29 @@ import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveCaseStudy, deleteCaseStudy } from "@/app/actions/cms";
 import type { CaseStudy } from "@/types";
-import { emptyCaseDetails } from "@/lib/case-details";
+import { caseStudyLimits as limits, emptyCaseDetails } from "@/lib/case-details";
+
+// Long fields grow with their content (field-sizing) and keep line breaks, which the public page preserves.
+const longField = "mt-2 block w-full resize-y rounded-lg border border-glass bg-white/5 px-3 py-2 leading-relaxed text-white outline-none focus:border-electric [field-sizing:content] min-h-24 max-h-[70vh]";
+const longFields: [keyof CaseStudy, string, string, number][] = [
+  ["businessProblem", "Business Problem", "Who had the problem, what was going wrong, and why it mattered. One or two short paragraphs.", limits.businessProblem],
+  ["role", "Role and Responsibilities", "What you personally owned or did, e.g. product strategy, architecture, engineering, delivery.", limits.role],
+  ["requirements", "Requirements", "What the product had to do or achieve. One point per line. Shown publicly as Product Objectives.", limits.requirements],
+  ["architecture", "Architecture", "The main parts of the system and how they fit together: frontend, backend, data, AI, hosting. One point per line.", limits.architecture],
+  ["implementation", "Implementation Approach", "How you built it: the key mechanisms, workflows, and decisions that make it work.", limits.implementation],
+  ["challenges", "Challenges & Trade-offs", "The hardest problems and how you solved them. Start each with a short name, e.g. \"Trustworthy citations: ...\". Separate them with a blank line.", limits.challenges],
+  ["outcomes", "Outcomes & Results", "What happened: launch status, users, metrics, or feedback. Only include results you can back up.", limits.outcomes],
+];
+const featureMax = limits.feature;
+function Hint({ children }: { children: string }) {
+  return <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-muted/80">{children}</span>;
+}
+// Accept pasted bullet lists: drop blank lines and leading "-", "*" or "•" markers.
+const cleanFeatures = (features: string[] = []) => features.map((feature) => feature.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+function Counter({ value, max }: { value?: string; max: number }) {
+  const length = (value ?? "").trim().length;
+  return <span className={`mt-1 block text-right text-xs ${length > max ? "text-red-300" : "text-slate-muted"}`}>{length.toLocaleString()} / {max.toLocaleString()}</span>;
+}
 
 export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
   const [rows, setRows] = useState<Partial<CaseStudy>[]>(studies);
@@ -73,7 +95,8 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
     setSaving(true);
     setMessageKey(keys[index]);
     try {
-      const result = await saveCaseStudy(rows[index]);
+      const row = rows[index];
+      const result = await saveCaseStudy(row.details ? { ...row, details: { ...row.details, features: cleanFeatures(row.details.features) } } : row);
       setMessage(result.message);
       if (result.success && result.id) update(index, "id", result.id);
     } catch { setMessage("The case study could not be saved. Your edits are still here; please try again."); }
@@ -108,59 +131,59 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
           </button>
           <div id={`case-study-form-${key}`} hidden={!isOpen} className="space-y-4 border-t border-glass p-5 sm:p-6">
           <div className="grid gap-4 md:grid-cols-3">
-            <label className="text-sm text-slate-muted">Title
-              <input value={study.title || ""} onChange={(e) => update(index, "title", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            <label className="flex flex-col text-sm text-slate-muted">Title
+              <Hint>The project or product name.</Hint><span className="h-2 shrink-0" aria-hidden="true" />
+              <input value={study.title || ""} onChange={(e) => update(index, "title", e.target.value)} className="mt-auto w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
             </label>
-            <label className="text-sm text-slate-muted">Slug
-              <input value={study.slug || ""} onChange={(e) => update(index, "slug", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            <label className="flex flex-col text-sm text-slate-muted">Slug
+              <Hint>Web address: lowercase words joined by hyphens, e.g. forma.</Hint><span className="h-2 shrink-0" aria-hidden="true" />
+              <input value={study.slug || ""} onChange={(e) => update(index, "slug", e.target.value)} className="mt-auto w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
             </label>
-            <label className="text-sm text-slate-muted">Category
-              <input value={study.category || ""} onChange={(e) => update(index, "category", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            <label className="flex flex-col text-sm text-slate-muted">Category
+              <Hint>A short label, e.g. AI Agent Development.</Hint><span className="h-2 shrink-0" aria-hidden="true" />
+              <input value={study.category || ""} onChange={(e) => update(index, "category", e.target.value)} className="mt-auto w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
             </label>
           </div>
 
           <label className="block text-sm text-slate-muted">Summary
-            <textarea value={study.summary || ""} onChange={(e) => update(index, "summary", e.target.value)} rows={2} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+            <Hint>One or two sentences on what the project is and who it is for. Shown on case study cards and the homepage.</Hint>
+            <textarea value={study.summary || ""} onChange={(e) => update(index, "summary", e.target.value)} rows={3} className={longField} />
+            <Counter value={study.summary} max={limits.summary} />
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm text-slate-muted">Business Problem
-              <textarea value={study.businessProblem || ""} onChange={(e) => update(index, "businessProblem", e.target.value)} rows={4} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-            <label className="text-sm text-slate-muted">Implementation Approach
-              <textarea value={study.implementation || ""} onChange={(e) => update(index, "implementation", e.target.value)} rows={4} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-          </div>
+          {longFields.map(([field, label, hint, max]) => <label key={field} className="block text-sm text-slate-muted">{label}
+            <Hint>{hint}</Hint>
+            <textarea value={(study[field] as string | undefined) || ""} onChange={(e) => update(index, field, e.target.value)} rows={4} className={longField} />
+            <Counter value={study[field] as string | undefined} max={max} />
+          </label>)}
 
-          <label className="block text-sm text-slate-muted">Outcomes & Results
-            <textarea value={study.outcomes || ""} onChange={(e) => update(index, "outcomes", e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
+          <label className="block text-sm text-slate-muted">Technical Stack
+            <Hint>Main technologies, separated by commas, e.g. Next.js, Postgres, OpenAI API.</Hint>
+            <input value={(study.stack || []).join(", ") || ""} onChange={(e) => update(index, "stack", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
           </label>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-sm text-slate-muted">Technical Stack (comma separated)
-              <input value={(study.stack || []).join(", ") || ""} onChange={(e) => update(index, "stack", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-            <label className="text-sm text-slate-muted">Challenges & Trade-offs
-              <textarea value={study.challenges || ""} onChange={(e) => update(index, "challenges", e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <label className="text-sm text-slate-muted">Role
-              <input value={study.role || ""} onChange={(e) => update(index, "role", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-            <label className="text-sm text-slate-muted">Requirements
-              <input value={study.requirements || ""} onChange={(e) => update(index, "requirements", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-            <label className="text-sm text-slate-muted">Architecture
-              <input value={study.architecture || ""} onChange={(e) => update(index, "architecture", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-            </label>
-          </div>
 
           <CaseStudyMediaEditor images={study.images ?? []} details={{ ...emptyCaseDetails, ...study.details }} disabled={saving} onChange={(images, details) => setRows((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, images, details } : row))} />
-          <label className="block text-sm">Technical trade-offs<textarea className="block w-full mt-2 p-3 bg-midnight border border-glass rounded" value={study.details?.tradeoffs ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, tradeoffs: e.target.value })} /></label>
-          <label className="block text-sm">Product features, one per line<textarea className="block w-full mt-2 p-3 bg-midnight border border-glass rounded" value={(study.details?.features ?? []).join("\n")} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, features: e.target.value.split("\n").filter(Boolean) })} /></label>
-          <label className="block text-sm">Lessons learned<textarea className="block w-full mt-2 p-3 bg-midnight border border-glass rounded" value={study.details?.lessons ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, lessons: e.target.value })} /></label>
+          <label className="block text-sm text-slate-muted">Technical trade-offs
+            <Hint>Decisions where you chose one option over another, and why. Optional.</Hint>
+            <textarea rows={4} className={longField} value={study.details?.tradeoffs ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, tradeoffs: e.target.value })} />
+            <Counter value={study.details?.tradeoffs} max={limits.tradeoffs} />
+          </label>
+          <label className="block text-sm text-slate-muted">Product features
+            <Hint>{`What the product can do, one short feature per line (up to ${featureMax} characters each). Shown as a bulleted list.`}</Hint>
+            <textarea rows={5} className={longField} value={(study.details?.features ?? []).join("\n")} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, features: e.target.value.split("\n") })} />
+            {(() => {
+              const long = cleanFeatures(study.details?.features).map((feature, line) => ({ line: line + 1, length: feature.length })).filter((item) => item.length > featureMax);
+              const count = cleanFeatures(study.details?.features).length;
+              return <span className={`mt-1 block text-right text-xs ${long.length || count > limits.features ? "text-red-300" : "text-slate-muted"}`}>
+                {long.length ? `Shorten feature ${long.map((item) => `${item.line} (${item.length} characters)`).join(", ")} to ${featureMax} characters or fewer. Longer explanations belong in Challenges or Implementation.` : `${count} / ${limits.features} features`}
+              </span>;
+            })()}
+          </label>
+          <label className="block text-sm text-slate-muted">Lessons learned
+            <Hint>What you learned or would do differently. Shown with Outcomes. Optional.</Hint>
+            <textarea rows={4} className={longField} value={study.details?.lessons ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, lessons: e.target.value })} />
+            <Counter value={study.details?.lessons} max={limits.lessons} />
+          </label>
           <div className="flex items-center justify-between gap-4 border-t border-glass pt-4">
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-2 text-sm text-slate-muted cursor-pointer">

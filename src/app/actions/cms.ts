@@ -13,7 +13,7 @@ import { sanitizeRichText } from "@/lib/rich-text";
 import { PUBLIC_CONTENT_TAG, revalidatePublicPath as revalidatePath } from "@/lib/public-cache";
 import { blogOptionsSchema, blogOptionsKey, blogImageUrlSchema } from "@/lib/blog-options";
 import { homeSchema } from "@/lib/home-content";
-import { caseDetailsSchema, screenshotUrlSchema } from "@/lib/case-details";
+import { caseDetailsSchema, screenshotUrlSchema, caseStudyLimits } from "@/lib/case-details";
 import { isManagedPageSlug } from "@/lib/page-content-schema";
 import consulting from "@/data/consulting.json";
 import { serviceAliases } from "@/data/services";
@@ -355,6 +355,14 @@ export async function updatePricingPlans(input: unknown) {
   return { success: true, message: "Engagements & Pricing updated." };
 }
 
+const caseStudyFieldLabels: Record<string, string> = { title: "Title", slug: "Slug", summary: "Summary", category: "Category", businessProblem: "Business Problem", role: "Role and Responsibilities", requirements: "Requirements", architecture: "Architecture", stack: "Technical Stack", implementation: "Implementation Approach", challenges: "Challenges & Trade-offs", outcomes: "Outcomes & Results", images: "Images", tradeoffs: "Technical trade-offs", features: "Product features", lessons: "Lessons learned", productUrl: "Product URL", embedUrl: "Preview URL", screenshots: "Screenshots" };
+function caseStudyFieldLabel(path: PropertyKey[]) {
+  const keys = path.filter((part): part is string => typeof part === "string" && part !== "details");
+  const label = caseStudyFieldLabels[keys[0] ?? ""] ?? (keys.join(".") || "Details");
+  const position = path.find((part) => typeof part === "number");
+  return typeof position === "number" ? `${label}, item ${position + 1}` : label;
+}
+
 export async function saveCaseStudy(input: unknown) {
   await requireRole(["OWNER", "EDITOR"]);
   if (!dbReady()) return { success: false, message: "Connect PostgreSQL before saving case studies." };
@@ -363,24 +371,24 @@ export async function saveCaseStudy(input: unknown) {
     id: z.string().optional(),
     slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     title: z.string().trim().min(2).max(180),
-    summary: z.string().trim().min(10).max(600),
+    summary: z.string().trim().min(10).max(caseStudyLimits.summary),
     category: z.string().trim().min(2).max(80),
     details: caseDetailsSchema.optional(),
-    businessProblem: z.string().trim().min(10).max(3000),
-    role: z.string().trim().min(1).max(200),
-    requirements: z.string().trim().min(1).max(2000),
-    architecture: z.string().trim().min(1).max(2000),
+    businessProblem: z.string().trim().min(10).max(caseStudyLimits.businessProblem),
+    role: z.string().trim().min(1).max(caseStudyLimits.role),
+    requirements: z.string().trim().min(1).max(caseStudyLimits.requirements),
+    architecture: z.string().trim().min(1).max(caseStudyLimits.architecture),
     stack: z.array(z.string().trim().min(1).max(100)).max(50),
-    implementation: z.string().trim().min(10).max(5000),
-    challenges: z.string().trim().min(10).max(3000),
-    outcomes: z.string().trim().min(10).max(2000),
+    implementation: z.string().trim().min(10).max(caseStudyLimits.implementation),
+    challenges: z.string().trim().min(10).max(caseStudyLimits.challenges),
+    outcomes: z.string().trim().min(10).max(caseStudyLimits.outcomes),
     images: z.array(screenshotUrlSchema).max(20).refine((images) => new Set(images).size === images.length, "Do not repeat screenshot URLs."),
     relatedServices: z.array(z.string().trim()).max(10),
     isPublished: z.boolean(),
     status: z.enum(["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED", "ARCHIVED"]),
   }).safeParse(input);
 
-  if (!parsed.success) return { success: false, message: `Check the case study fields: ${parsed.error.issues.slice(0, 3).map((issue) => `${issue.path.join(".") || "details"}: ${issue.message}`).join("; ")}` };
+  if (!parsed.success) return { success: false, message: `Check the case study fields: ${parsed.error.issues.slice(0, 3).map((issue) => `${caseStudyFieldLabel(issue.path)}: ${issue.message}`).join("; ")}` };
 
   const { details, id, ...fields } = parsed.data;
   const data = { ...fields, title: fields.title.replace(/clincddesk/ig, "ClinchDesk"), isPublished: fields.isPublished && fields.status === "PUBLISHED" };

@@ -5,10 +5,12 @@ function isPublicHttpsUrl(value: string) {
   catch { return false; }
 }
 const optionalWebUrl = z.string().trim().max(2000).refine((value) => !value || isPublicHttpsUrl(value), "Use a complete HTTPS URL without embedded credentials.").default("");
+// Character limits shared by the admin form and saveCaseStudy. Generous on purpose: the database columns are unbounded text.
+export const caseStudyLimits = { summary: 1000, businessProblem: 10000, role: 5000, requirements: 10000, architecture: 10000, implementation: 20000, challenges: 10000, outcomes: 10000, tradeoffs: 10000, lessons: 10000, feature: 500, features: 50 } as const;
 export const caseDetailsSchema = z.object({
-  tradeoffs: z.string().trim().max(4000).default(""),
-  features: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
-  lessons: z.string().trim().max(4000).default(""),
+  tradeoffs: z.string().trim().max(caseStudyLimits.tradeoffs).default(""),
+  features: z.array(z.string().trim().min(1).max(caseStudyLimits.feature)).max(caseStudyLimits.features).default([]),
+  lessons: z.string().trim().max(caseStudyLimits.lessons).default(""),
   productUrl: optionalWebUrl,
   embedUrl: optionalWebUrl,
   showEmbed: z.boolean().default(false),
