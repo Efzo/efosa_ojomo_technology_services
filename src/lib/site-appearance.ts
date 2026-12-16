@@ -9,6 +9,7 @@ export const pageImagePlacements = {
   "home-featured": { label: "Homepage featured work", href: "/#featured-work", fixed: true },
   "for-businesses": { label: "Business Owner landing page hero", href: "/for-businesses" },
   "for-founders": { label: "Founder landing page hero", href: "/for-founders" },
+  "for-enterprises": { label: "Enterprise landing page hero", href: "/for-enterprises" },
   services: { label: "Services page hero", href: "/services" },
   about: { label: "About page hero", href: "/about" },
   "case-studies": { label: "Case Studies page hero", href: "/case-studies" },

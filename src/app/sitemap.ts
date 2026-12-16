@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [blogPosts, caseStudies, services] = await Promise.all([getPublicBlogPosts(), getCaseStudies(), getManagedServices()]);
-  const staticRoutes = ["", "/for-businesses", "/for-founders", "/services", "/about", "/case-studies", "/process", "/engagements", "/book", "/contact", "/blog", "/videos", "/privacy", "/terms"];
+  const staticRoutes = ["", "/for-businesses", "/for-founders", "/for-enterprises", "/services", "/about", "/case-studies", "/process", "/engagements", "/book", "/contact", "/blog", "/videos", "/privacy", "/terms"];
   const entries = [
     ...staticRoutes.map((route) => entry(route)),
     ...services.map((service) => entry(`/services/${service.slug}`, service.updatedAt)),

@@ -13,6 +13,7 @@ const legal = z.object({ label: z.string().trim().max(300), title: short, introd
 export const pageSchemas = {
   "for-businesses": audiencePage,
   "for-founders": audiencePage,
+  "for-enterprises": audiencePage,
   about: z.object({
     headline: short,
     tagline: short.default(defaults.about.tagline),
@@ -58,5 +59,5 @@ export function parsePageContent<K extends ManagedPageSlug>(slug: K, value: unkn
   if (slug === "engagements" && input && typeof input === "object" && "title" in input && input.title === "How to Engage") input.title = "Engagements & Pricing";
   return pageSchemas[slug].safeParse(input);
 }
-export const managedPageNames: Record<ManagedPageSlug, string> = { "for-businesses": "For Business Owners", "for-founders": "For Founders & Product Teams", about: "About", process: "How I Work", book: "Booking Page", contact: "Contact Page", services: "Services Page Intro", engagements: "Engagements & Pricing Page Intro", pricing: "Pricing Page Intro", "case-studies": "Case Studies Page Intro", blog: "Blog Page Intro", videos: "Videos Page Intro", privacy: "Privacy Policy", terms: "Terms of Service" };
+export const managedPageNames: Record<ManagedPageSlug, string> = { "for-businesses": "For Business Owners", "for-founders": "For Founders & Product Teams", "for-enterprises": "For Enterprises & Technology Teams", about: "About", process: "How I Work", book: "Booking Page", contact: "Contact Page", services: "Services Page Intro", engagements: "Engagements & Pricing Page Intro", pricing: "Pricing Page Intro", "case-studies": "Case Studies Page Intro", blog: "Blog Page Intro", videos: "Videos Page Intro", privacy: "Privacy Policy", terms: "Terms of Service" };
 export const pagePath = (slug: ManagedPageSlug) => `/${slug}`;

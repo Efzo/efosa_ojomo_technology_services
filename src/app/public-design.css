@@ -354,6 +354,15 @@
   border-bottom: 1px solid var(--rule);
   background: #fff;
 }
+.public-site .company-logo-label {
+  margin: 0 auto clamp(.5rem, 1.5vw, 1rem);
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #5b6472;
+}
 .public-site .company-logo-list {
   display: flex;
   justify-content: center;

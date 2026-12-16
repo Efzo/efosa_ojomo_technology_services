@@ -1,86 +1,110 @@
 {
   "hero": {
-    "title": "Busy running your business? Let us handle the technology.",
-    "subheadline": "We build and manage websites and software, guide product development, improve customer support systems, and automate repetitive work. Practical technology help, from your first idea to everyday operations.",
+    "title": "Where Product strategy meets technology execution",
+    "subheadline": "I combine product strategy, AI engineering, and Solution architecture to help organization build scalable products and transform business operations",
     "primaryCta": "Book a Discovery Call",
     "primaryHref": "/book",
     "secondaryCta": "Explore Services",
     "contactCta": "Contact",
     "contactHref": "/contact",
-    "eyebrow": "Your remote technology partner",
-    "portraitCaption": "Efosa Ojomo · Your technology partner"
+    "eyebrow": "Technical Product Management & AI Engineering",
+    "portraitCaption": "Efosa Ojomo · Your technology partner",
+    "logosLabel": "Where I've worked and built"
   },
   "pillars": {
-    "title": "Build. Manage. Automate. Grow.",
-    "subheadline": "Four connected services to help you launch, keep things running, and improve how your business works.",
+    "title": "Core Areas of Expertise",
+    "subheadline": "Bringing together product leadership, AI engineering, solution architecture, and intelligent automation to solve complex business challenges and deliver measurable value.",
     "serviceSlugs": [
-      "software-engineering",
       "technical-product-management",
-      "customer-support-systems",
-      "ai-solutions"
+      "ai-solutions",
+      "software-engineering",
+      "solution-architecture"
     ]
   },
   "problems": {
-    "title": "What needs to work better?",
     "items": [
-      "Your website needs building, updating, or regular care.",
-      "Customer inquiries get lost across inboxes and disconnected tools.",
-      "Manual follow-ups, scheduling, and reports take too much of your time.",
-      "Your product idea needs a clear plan and someone to coordinate delivery."
-    ]
+      "You have a product idea but need a clear strategy, technical architecture, and execution plan.",
+      "Your business wants to adopt AI but needs help identifying practical, high-value use cases.",
+      "Manual and disconnected business processes are limiting operational efficiency.",
+      "Your existing software needs modernization, better integrations, or improved scalability.",
+      "Your product team needs experienced technical leadership to align business objectives with engineering delivery.",
+      "You need to transform complex business requirements into reliable, production-ready software solutions.",
+      "Your organization needs to evaluate the feasibility, cost, reliability, and business value of emerging technologies."
+    ],
+    "title": "Complex Problems. Intelligent Solutions."
   },
   "process": {
-    "title": "From the first conversation to ongoing care",
-    "subheadline": "Understand the need → Agree the scope → Build or improve → Launch → Maintain and review. Start with a defined project, then choose ongoing support where it helps."
+    "title": "From Discovery to Production",
+    "subheadline": "Understand the problem, define the product strategy, design the architecture, build and validate the solution, deploy, measure performance, and continuously improve."
   },
   "featured": {
-    "category": "Featured Work",
+    "cta": "Explore Case Study",
+    "slug": "clinchdesk",
     "title": "ClinchDesk",
-    "description": "A multi-tenant customer support SaaS platform with ticket management, role-based access control, customer portals, SLA workflows, knowledge management, and AI-assisted support.",
-    "cta": "View Case Study",
-    "slug": "clinchdesk"
+    "category": "Featured Product & Engineering Case Study",
+    "description": "A multi-tenant, AI-powered customer support SaaS platform combining ticket management, intelligent knowledge systems, role-based access control, customer portals, SLA management, and AI-assisted support. ClinchDesk demonstrates the intersection of product strategy, software architecture, SaaS engineering, and applied artificial intelligence."
   },
   "engagements": {
-    "title": "Start with a project. Continue with a partner.",
-    "subheadline": "Choose a website or software build, a support-system setup, an automation project, or product leadership. Monthly care and management are available with an agreed scope."
+    "title": "Flexible Expertise. Meaningful Outcomes.",
+    "subheadline": "Engage me for technical product leadership, AI solution development, custom software engineering, solution architecture, or strategic technology consulting. Each engagement is aligned with your business objectives and defined delivery outcomes."
   },
   "differentiator": {
-    "title": "One partner across the technology lifecycle",
-    "text": "Efosa Ojomo connects business needs, product planning, and hands-on delivery. We can help build the system, document how it works, and agree a practical plan for maintaining and improving it. Your proposal sets out the work, responsibilities, and service capacity."
+    "text": "I bridge the gap between business strategy and technical execution. By combining technical product management, software engineering, and applied AI, I help organizations identify the right problems, design scalable solutions, and deliver technology that creates measurable business value. My approach balances business objectives, user needs, technical feasibility, reliability, and long-term scalability.",
+    "title": "Where Product Thinking Meets Engineering Execution"
   },
   "insights": {
-    "title": "Product & Technology Insights"
+    "title": "Perspectives on Product, Engineering & Artificial Intelligence"
   },
   "faq": {
-    "title": "Common Questions",
     "items": [
       {
-        "q": "Can you build and maintain my business website?",
-        "a": "Yes. Website delivery and ongoing care can be scoped together or separately. A care plan sets out the updates, monitoring, maintenance, and minor improvements included each month."
+        "a": "I specialize in technical product management, AI engineering, software development, solution architecture, and strategic technology consulting. Engagements are tailored to your business objectives and technical requirements.",
+        "q": "What services do you provide?"
       },
       {
-        "q": "Do you work with both business owners and startup founders?",
-        "a": "Yes. Business owners can start with websites, support systems, and workflow automation. Founders and product teams can engage for discovery, custom software, and fractional product leadership."
+        "a": "Yes. I can help with product discovery, requirements definition, technical architecture, MVP development, validation, and deployment planning.",
+        "q": "Can you help turn my startup idea into a software product?"
       },
       {
-        "q": "Will you answer all of my customer support inquiries?",
-        "a": "The service focuses on support technology: ticketing, knowledge bases, chatbots, routing, and workflow management. Human support-agent staffing and round-the-clock coverage are not included."
+        "a": "Yes. I design and develop AI-powered solutions, including intelligent assistants, agentic workflows, retrieval-augmented generation systems, knowledge assistants, and business process automation.",
+        "q": "Can you build custom AI agents and AI-powered applications?"
       },
       {
-        "q": "Does a monthly plan include unlimited changes?",
-        "a": "No. Each agreement defines covered work, capacity, service hours, response expectations, exclusions, and a process for additional requests. Larger features and new projects are quoted separately."
+        "a": "Yes. I work with founders and organizations that need experienced technical product leadership without immediately hiring a full-time product leader.",
+        "q": "Do you offer fractional technical product leadership?"
       },
       {
-        "q": "Does every automation need AI?",
-        "a": "No. We start with the task and choose suitable tools. Straightforward integrations and rules may be a better fit; AI is used where it serves the agreed need."
+        "a": "Yes. I can collaborate with engineering, product, design, data, and business teams to define requirements, design solutions, align stakeholders, and support technical delivery.",
+        "q": "Can you work with our existing engineering team?"
+      },
+      {
+        "a": "Yes. I assess business objectives, existing workflows, data readiness, technical feasibility, implementation costs, and expected value before recommending an AI solution.",
+        "q": "Can you help us determine whether AI is right for our business?"
+      },
+      {
+        "a": "Yes. Engagements can include architecture assessments, application modernization, system integrations, new feature development, and AI capability integration.",
+        "q": "Do you work on existing software applications?"
+      },
+      {
+        "a": "Engagements can be structured as defined projects, consulting engagements, milestone-based delivery, or fractional leadership retainers. The scope, deliverables, timelines, and responsibilities are agreed before work begins.",
+        "q": "How are engagements structured?"
+      },
+      {
+        "a": "Post-deployment engagements can include performance evaluation, product improvements, AI system monitoring, and continued engineering support within an agreed scope.",
+        "q": "Do you provide ongoing support after deployment?"
+      },
+      {
+        "a": "Book a discovery call to discuss your business objectives, technical requirements, challenges, and expected outcomes. We can then determine the appropriate engagement approach.",
+        "q": "How do we get started?"
       }
-    ]
+    ],
+    "title": "Frequently Asked Questions"
   },
   "finalCta": {
-    "title": "What could you take off your plate?",
-    "text": "Tell us what you need to build, manage, or simplify. We will work out a practical starting point and a clear scope.",
     "cta": "Book a Discovery Call",
-    "href": "/book"
+    "href": "/book",
+    "text": "Whether you are launching a new product, implementing AI, modernizing existing software, or looking for technical product leadership, let's discuss how to turn your objectives into actionable solutions.",
+    "title": "Let's Turn Your Next Idea Into Reality."
   },
   "sections": [
     "hero",
@@ -89,28 +113,34 @@
     "problems",
     "process",
     "featured",
-    "engagements",
     "differentiator",
+    "engagements",
     "insights",
     "faq",
     "finalCta"
   ],
   "audiences": {
-    "title": "Technology support for the way you work",
-    "subheadline": "Choose the path that fits your business today.",
     "items": [
       {
-        "title": "For business owners",
-        "description": "Get a professional website, keep it maintained, organize customer inquiries, and automate the routine work that takes time away from your business.",
-        "cta": "Explore business services",
-        "href": "/for-businesses"
+        "cta": "Explore Startup Solutions",
+        "href": "/for-founders",
+        "title": "For Founders & Startups",
+        "description": "Turn your idea into a viable digital product. Get technical product leadership, solution architecture, MVP development, SaaS engineering, and AI integration to move from concept to market."
       },
       {
-        "title": "For founders & product teams",
-        "description": "Turn an idea into a scoped product, build custom software, and bring clear direction to your roadmap and development team.",
-        "cta": "Explore product & engineering",
-        "href": "/for-founders"
+        "cta": "Explore Business Solutions",
+        "href": "/for-businesses",
+        "title": "For Businesses",
+        "description": "Transform business operations with custom software, intelligent automation, AI-powered applications, and integrated technology solutions that improve productivity and operational efficiency."
+      },
+      {
+        "cta": "Explore Enterprise Solutions",
+        "href": "/for-enterprises",
+        "title": "For Enterprises & Technology Teams",
+        "description": "Accelerate technology initiatives through technical product leadership, AI transformation, solution architecture, application modernization, and strategic engineering expertise."
       }
-    ]
+    ],
+    "title": "Who I Work With",
+    "subheadline": "Partnering with ambitious founders, growing businesses, and technology teams to build meaningful products and solve complex business challenges."
   }
 }

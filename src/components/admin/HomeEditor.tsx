@@ -9,10 +9,12 @@ type Section = HomeContent["sections"][number];
 const homepageFieldLabels: Record<string, string> = {
   "hero.contactCta": "Contact button text",
   "hero.contactHref": "Contact button URL",
+  "hero.logosLabel": "Logo strip heading (leave empty to hide)",
   "engagements.title": "Section heading",
   "engagements.subheadline": "Section introduction",
 };
-const inputClass = "block w-full mt-2 p-3 rounded bg-midnight border border-glass";
+const defaultMetaTitle = "Efosa Ojomo — Technical Product Manager & AI Engineer";
+const inputClass ="block w-full mt-2 p-3 rounded bg-midnight border border-glass";
 const recoveryKey = "ojomo.admin.homepageRecovery";
 const recoveryLifetimeMs = 30 * 60_000;
 
@@ -50,7 +52,7 @@ export default function HomeEditor({ page, versions }: {
   const parsed = homeSchema.safeParse(page?.content);
   const [content, setContent] = useState(parsed.success ? parsed.data : homeDefaults);
   const [id, setId] = useState(page?.id);
-  const [metaTitle, setMetaTitle] = useState(page?.metaTitle ?? "Your Technology Partner");
+  const [metaTitle, setMetaTitle] = useState(page?.metaTitle ?? defaultMetaTitle);
   const [metaDescription, setMetaDescription] = useState(page?.metaDescription ?? homeDefaults.hero.subheadline);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -141,7 +143,7 @@ export default function HomeEditor({ page, versions }: {
       <a href="#homepage-engagements" className="btn-secondary">Edit homepage engagements</a>
     </div>
     {savedRecovery && !recoveryDismissed && <button className="btn-secondary" disabled={busy} onClick={restoreEdits}>Restore unsaved homepage edits</button>}
-    <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Managed technology business model</h2><p className="text-slate-muted">Load the new positioning, four service pillars, business-owner and founder paths, and ongoing-care FAQs into this form. Review and preview before publishing.</p><button className="btn-secondary" disabled={busy} onClick={() => { if (confirm("Replace this form with the managed technology homepage template? Published content stays unchanged until you publish.")) { setContent(structuredClone(homeDefaults)); setMetaTitle("Your Technology Partner"); setMetaDescription(homeDefaults.hero.subheadline); setMessage("Business model template loaded. Review, save a draft, or preview before publishing."); } }}>Review business model homepage</button></section>
+    <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Default homepage</h2><p className="text-slate-muted">Load the built-in homepage (product management and AI engineering positioning) into this form. The site also shows this version if the database is unavailable. Review and preview before publishing.</p><button className="btn-secondary" disabled={busy} onClick={() => { if (confirm("Replace this form with the default homepage? Published content stays unchanged until you publish.")) { setContent(structuredClone(homeDefaults)); setMetaTitle(defaultMetaTitle); setMetaDescription(homeDefaults.hero.subheadline); setMessage("Default homepage loaded. Review, save a draft, or preview before publishing."); } }}>Load default homepage</button></section>
     <label className="block">SEO title<input className={inputClass} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} /></label>
     <label className="block">SEO description<textarea className={inputClass} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} /></label>
     <section className="glass-panel p-6 space-y-4">

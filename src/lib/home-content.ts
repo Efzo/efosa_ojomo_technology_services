@@ -4,7 +4,7 @@ const text = z.string().trim().min(1).max(4000);
 const path = z.string().regex(/^\/(?!\/)[^\s\\]*$/);
 const serviceSlugs = z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(12).refine((items) => new Set(items).size === items.length, "Do not repeat services.");
 export const homeSchema = z.object({
-  hero: z.object({ title: text, subheadline: text, primaryCta: text, primaryHref: path, secondaryCta: text, contactCta: text.default("Contact"), contactHref: path.default("/contact"), eyebrow: text.default(defaults.hero.eyebrow), portraitCaption: text.default(defaults.hero.portraitCaption) }),
+  hero: z.object({ title: text, subheadline: text, primaryCta: text, primaryHref: path, secondaryCta: text, contactCta: text.default("Contact"), contactHref: path.default("/contact"), eyebrow: text.default(defaults.hero.eyebrow), portraitCaption: text.default(defaults.hero.portraitCaption), logosLabel: z.string().trim().max(200).default(defaults.hero.logosLabel) }),
   pillars: z.object({ title: text, subheadline: text, serviceSlugs: serviceSlugs.optional() }),
   audiences: z.object({ title: text, subheadline: text, items: z.array(z.object({ title: text, description: text, cta: text, href: path })).max(6) }).default(defaults.audiences),
   problems: z.object({ title: text, items: z.array(text).max(12) }),

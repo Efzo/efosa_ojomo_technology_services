@@ -6,6 +6,7 @@ import { AdminModule } from "@/components/admin/AdminModule";
 const pageGuide = [
   { name: "For Business Owners", url: "/for-businesses", editor: "/admin/pages/for-businesses", action: "Edit Business Owner Path", scope: "Service cards, links, ongoing support scope, and calls to action", state: "Editable" },
   { name: "For Founders", url: "/for-founders", editor: "/admin/pages/for-founders", action: "Edit Founder Path", scope: "Service cards, links, product delivery and management copy, and calls to action", state: "Editable" },
+  { name: "For Enterprises", url: "/for-enterprises", editor: "/admin/pages/for-enterprises", action: "Edit Enterprise Path", scope: "Service cards, links, engagement scope, and calls to action", state: "Editable" },
   { name: "Homepage", url: "/", editor: "/admin/page-builder", action: "Edit Homepage", scope: "Text, section order, FAQs, buttons, and SEO", state: "Editable" },
   { name: "About", url: "/about", editor: "/admin/pages/about", action: "Edit About", scope: "Biography, expertise, experience, certifications, profile image, and SEO", state: "Editable" },
   { name: "Services", url: "/services", copyEditor: "/admin/pages/services", editor: "/admin/services", action: "Service Pages", scope: "Individual service descriptions, deliverables, and SEO", state: "Editable services" },

@@ -460,5 +460,46 @@
       "secondaryText": "Send an Inquiry",
       "secondaryUrl": "/contact"
     }
+  },
+  "for-enterprises": {
+    "title": "Technical product leadership and AI engineering for technology teams.",
+    "description": "I work alongside your product, engineering, and business teams to shape initiatives, design solutions, and deliver AI and software capabilities that hold up in production.",
+    "servicesHeading": "How I can help",
+    "items": [
+      {
+        "title": "Lead technical product initiatives",
+        "description": "Turn business objectives into clear requirements, roadmaps, and delivery plans, and keep stakeholders and engineering aligned through execution.",
+        "cta": "Explore this service",
+        "href": "/services/technical-product-management"
+      },
+      {
+        "title": "Assess and deliver AI capabilities",
+        "description": "Identify practical, high-value AI use cases, evaluate feasibility, data readiness, cost, and reliability, then design and build assistants, agentic workflows, and retrieval systems.",
+        "cta": "Explore this service",
+        "href": "/services/ai-solutions"
+      },
+      {
+        "title": "Design scalable solutions",
+        "description": "Review architecture, integrations, data, and infrastructure trade-offs, and define a target design your teams can build and operate.",
+        "cta": "Explore this service",
+        "href": "/services/solution-architecture"
+      },
+      {
+        "title": "Modernize existing applications",
+        "description": "Improve scalability, integrations, and maintainability of existing software, and add new features and AI capabilities to established products.",
+        "cta": "Explore this service",
+        "href": "/services/software-engineering"
+      }
+    ],
+    "ongoingTitle": "Defined engagements that fit how your teams already work.",
+    "ongoingDescription": "Engagements can be structured as defined projects, milestone-based delivery, advisory, or fractional product leadership. Scope, deliverables, timelines, responsibilities, and collaboration with your existing teams are agreed before work begins.",
+    "cta": {
+      "title": "Discuss your next initiative",
+      "description": "Share the initiative, the teams involved, and the outcome you need. I will recommend a practical engagement approach.",
+      "primaryText": "Book a Discovery Call",
+      "primaryUrl": "/book",
+      "secondaryText": "Send an Inquiry",
+      "secondaryUrl": "/contact"
+    }
   }
 }

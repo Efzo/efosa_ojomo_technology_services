@@ -4,7 +4,7 @@ import ManagedPageCTA from "@/components/ManagedPageCTA";
 import PagePreviewBanner from "@/components/admin/PagePreviewBanner";
 import { getManagedPageContent } from "@/lib/managed-pages";
 
-export default async function AudiencePage({ slug }: { slug: "for-businesses" | "for-founders" }) {
+export default async function AudiencePage({ slug }: { slug: "for-businesses" | "for-founders" | "for-enterprises" }) {
   const content = await getManagedPageContent(slug);
   return <main className="min-h-screen bg-midnight text-platinum px-6 pt-36 pb-20">
     <PagePreviewBanner slug={slug} />

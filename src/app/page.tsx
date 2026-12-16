@@ -37,7 +37,7 @@ export default async function HomePage() {
   const media = mediaId ? await publicRead(`media-alt:${mediaId}`, () => prisma.mediaAsset.findUnique({ where: { id: mediaId }, select: { altText: true } })).catch(() => null) : null;
   const projectImage = featuredOverride ?? (featuredUrl ? { url: imageUrl(featuredUrl), alt: media?.altText || `${featured?.title} project screenshot` } : undefined);
   const sections = {
-    hero: <><Hero content={content.hero} portrait={portrait} image={images.home} /><Trust logos={logos} /></>,
+    hero: <><Hero content={content.hero} portrait={portrait} image={images.home} /><Trust logos={logos} label={content.hero.logosLabel} /></>,
     audiences: <AudiencePaths content={content.audiences} images={images} />,
     pillars: <ServicePillars content={content.pillars} />,
     problems: <section className="section-shell"><div className="section-inner grid gap-8 lg:grid-cols-[.7fr_1fr]"><h2 className="section-title">{content.problems.title}</h2><ol className="problem-list">{content.problems.items.map((item) => <li className="problem-item" key={item}><p className="text-slate-muted">{item}</p></li>)}</ol></div></section>,
@@ -57,5 +57,5 @@ export async function generateMetadata() {
   const record = isSiteSettingsDatabaseReady() ? await publicRead("homepage-seo", () => prisma.siteSetting.findUnique({ where: { key: "homepage.seo" } })).catch(() => null) : null;
   const draft = isSiteSettingsDatabaseReady() && await canPreviewPages() ? await prisma.page.findUnique({ where: { slug: "home" } }).catch(() => null) : null;
   const seo = draft ? { title: draft.metaTitle ?? undefined, description: draft.metaDescription ?? undefined } : record?.value as { title?: string; description?: string } | undefined;
-  return pageMetadata(seo?.title || "Your Technology Partner", seo?.description || content.hero.subheadline, "/");
+  return pageMetadata(seo?.title || "Efosa Ojomo — Technical Product Manager & AI Engineer", seo?.description || content.hero.subheadline, "/");
 }
