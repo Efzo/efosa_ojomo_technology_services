@@ -29,7 +29,7 @@ function Counter({ value, max }: { value?: string; max: number }) {
   return <span className={`mt-1 block text-right text-xs ${length > max ? "text-red-300" : "text-slate-muted"}`}>{length.toLocaleString()} / {max.toLocaleString()}</span>;
 }
 
-export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
+export default function CaseStudyEditor({ studies, services = [] }: { studies: CaseStudy[]; services?: { slug: string; title: string }[] }) {
   const [rows, setRows] = useState<Partial<CaseStudy>[]>(studies);
   // Stable keys let new (unsaved) rows keep their open state while the list changes.
   const [keys, setKeys] = useState(() => studies.map((study) => study.id));
@@ -179,6 +179,23 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
             <Hint>Main technologies, separated by commas, e.g. Next.js, Postgres, OpenAI API.</Hint>
             <input value={(study.stack || []).join(", ") || ""} onChange={(e) => update(index, "stack", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
           </label>
+
+          <fieldset className="space-y-3">
+            <legend className="text-sm text-slate-muted">Related services</legend>
+            <Hint>Services this project demonstrates. They appear as links on the case study page, in the order you tick them. Up to 10.</Hint>
+            {(() => {
+              const chosen = study.relatedServices ?? [];
+              const options = [...services, ...chosen.filter((slug) => !services.some((service) => service.slug === slug)).map((slug) => ({ slug, title: `${slug} (not published, hidden publicly)` }))];
+              if (!options.length) return <p className="text-sm text-slate-muted">No published services yet. Publish services under Service Pages to link them here.</p>;
+              return <div className="grid gap-2 sm:grid-cols-2">{options.map((service) => {
+                const selected = chosen.includes(service.slug);
+                return <label key={service.slug} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm ${selected ? "border-electric/60 bg-electric/10 text-white" : "border-glass text-slate-muted"}`}>
+                  <input type="checkbox" className="accent-electric" checked={selected} disabled={!selected && chosen.length >= 10} onChange={(e) => update(index, "relatedServices", e.target.checked ? [...chosen, service.slug] : chosen.filter((slug) => slug !== service.slug))} />
+                  {service.title}
+                </label>;
+              })}</div>;
+            })()}
+          </fieldset>
 
           <CaseStudyMediaEditor images={study.images ?? []} details={{ ...emptyCaseDetails, ...study.details }} disabled={saving} onChange={(images, details) => { setRows((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, images, details } : row)); markDirty(index, true); }} />
           <label className="block text-sm text-slate-muted">Technical trade-offs

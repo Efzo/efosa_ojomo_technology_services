@@ -355,7 +355,7 @@ export async function updatePricingPlans(input: unknown) {
   return { success: true, message: "Engagements & Pricing updated." };
 }
 
-const caseStudyFieldLabels: Record<string, string> = { title: "Title", slug: "Slug", summary: "Summary", category: "Category", businessProblem: "Business Problem", role: "Role and Responsibilities", requirements: "Requirements", architecture: "Architecture", stack: "Technical Stack", implementation: "Implementation Approach", challenges: "Challenges & Trade-offs", outcomes: "Outcomes & Results", images: "Images", tradeoffs: "Technical trade-offs", features: "Product features", lessons: "Lessons learned", productUrl: "Product URL", embedUrl: "Preview URL", screenshots: "Screenshots" };
+const caseStudyFieldLabels: Record<string, string> = { title: "Title", slug: "Slug", summary: "Summary", category: "Category", businessProblem: "Business Problem", role: "Role and Responsibilities", requirements: "Requirements", architecture: "Architecture", stack: "Technical Stack", implementation: "Implementation Approach", challenges: "Challenges & Trade-offs", outcomes: "Outcomes & Results", images: "Images", relatedServices: "Related services", tradeoffs: "Technical trade-offs", features: "Product features", lessons: "Lessons learned", productUrl: "Product URL", embedUrl: "Preview URL", screenshots: "Screenshots" };
 function caseStudyFieldLabel(path: PropertyKey[]) {
   const keys = path.filter((part): part is string => typeof part === "string" && part !== "details");
   const label = caseStudyFieldLabels[keys[0] ?? ""] ?? (keys.join(".") || "Details");
@@ -383,7 +383,7 @@ export async function saveCaseStudy(input: unknown) {
     challenges: z.string().trim().min(10).max(caseStudyLimits.challenges),
     outcomes: z.string().trim().min(10).max(caseStudyLimits.outcomes),
     images: z.array(screenshotUrlSchema).max(20).refine((images) => new Set(images).size === images.length, "Do not repeat screenshot URLs."),
-    relatedServices: z.array(z.string().trim()).max(10),
+    relatedServices: z.array(z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(10).refine((slugs) => new Set(slugs).size === slugs.length, "Do not repeat services."),
     isPublished: z.boolean(),
     status: z.enum(["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED", "ARCHIVED"]),
   }).safeParse(input);

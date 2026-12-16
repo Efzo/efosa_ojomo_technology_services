@@ -104,8 +104,9 @@ test('case media saves atomically, respects publication, and reaches the public 
 });
 
 test('case studies hide missing narrative sections without inventing project evidence', async () => {
-  let study = { ...catalog.caseStudy, summary: 'Verified project summary.', role: '', requirements: '', architecture: '', businessProblem: '', implementation: '', challenges: '', outcomes: '', stack: [], images: [] };
+  let study = { ...catalog.caseStudy, summary: 'Verified project summary.', role: '', requirements: '', architecture: '', businessProblem: '', implementation: '', challenges: '', outcomes: '', stack: [], images: [], relatedServices: [] };
   const page = load('src/app/case-studies/[slug]/page.tsx', {
+    '@/lib/services': { getManagedServices: async () => [{ slug: 'ai-solutions', title: 'AI Engineering & Agentic Solutions' }] },
     '@/lib/seo': {}, '@/components/CaseStudyShowcase': () => null,
     '@/lib/prisma': { prisma: {} }, '@/lib/case-studies': { getCaseStudy: async () => study },
     'next/navigation': { notFound: () => { throw new Error('not found'); } },
@@ -114,11 +115,12 @@ test('case studies hide missing narrative sections without inventing project evi
   const render = async () => renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug: study.slug }) }));
   const minimal = await render();
   assert.equal([...minimal.matchAll(/Verified project summary\./g)].length, 1);
-  for (const heading of ['Product Objectives', 'My Role and Responsibilities', 'Technical Architecture', 'Business Problem', 'Implementation Approach', 'Technical Trade-offs', 'Challenges and Solutions', 'Outcomes and Lessons Learned', 'Project Details', 'Technology Stack']) assert.ok(!minimal.includes(heading), heading);
+  for (const heading of ['Product Objectives', 'My Role and Responsibilities', 'Technical Architecture', 'Business Problem', 'Implementation Approach', 'Technical Trade-offs', 'Challenges and Solutions', 'Outcomes and Lessons Learned', 'Project Details', 'Technology Stack', 'Related Services']) assert.ok(!minimal.includes(heading), heading);
   assert.doesNotMatch(minimal, /pending verification/);
-  study = { ...study, businessProblem: 'Documented problem.', role: 'Engineering', requirements: 'Documented objectives.', outcomes: 'Documented outcome.', details: { tradeoffs: 'Verified design decision.', features: ['Verified feature'], lessons: 'Documented lesson.' } };
+  study = { ...study, businessProblem: 'Documented problem.', role: 'Engineering', requirements: 'Documented objectives.', outcomes: 'Documented outcome.', details: { tradeoffs: 'Verified design decision.', features: ['Verified feature'], lessons: 'Documented lesson.' }, relatedServices: ['ai-solutions', 'unpublished-service'] };
   const populated = await render();
-  for (const value of ['My Role and Responsibilities', 'Engineering', 'Technical Trade-offs', 'Verified design decision.', 'Product Features', 'Verified feature', 'Documented lesson.']) assert.ok(populated.includes(value), value);
+  for (const value of ['My Role and Responsibilities', 'Engineering', 'Technical Trade-offs', 'Verified design decision.', 'Product Features', 'Verified feature', 'Documented lesson.', 'Related Services', 'href="/services/ai-solutions"', 'AI Engineering &amp; Agentic Solutions']) assert.ok(populated.includes(value), value);
+  assert.ok(!populated.includes('unpublished-service'), 'unpublished services are not linked');
   const positions = ['Business Problem', 'My Role and Responsibilities', 'Outcomes and Lessons Learned', 'Product Objectives'].map((heading) => populated.indexOf(heading));
   assert.ok(positions.every((position, index) => position !== -1 && (index === 0 || position > positions[index - 1])));
 });
