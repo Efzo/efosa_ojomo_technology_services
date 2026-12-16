@@ -24,7 +24,7 @@ export default function FooterDescriptionEditor({ settings, defaultDescription }
     <label className="block text-sm text-slate-muted">Description
       <span className="mt-1 block text-xs">One or two sentences, ideally under 160 characters.</span>
       <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={3} maxLength={320} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
-      <span className={`mt-1 block text-right text-xs ${length > 160 ? "text-amber-300" : "text-slate-muted"}`}>{length} / 160 recommended</span>
+      <span className={`mt-1 block text-right text-xs ${length > 160 ? "font-semibold text-red-600" : "text-slate-muted"}`}>{length} / 160 recommended</span>
     </label>
     <div className="flex flex-wrap items-center justify-between gap-4">
       <button type="button" className="btn-secondary" onClick={() => setDescription(defaultDescription)}>Use default description</button>
