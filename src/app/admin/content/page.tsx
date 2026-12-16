@@ -17,6 +17,7 @@ const pageGuide = [
   { name: "Contact", url: "/contact", editor: "/admin/pages/contact", action: "Edit Contact Page", scope: "Page copy, form button, success heading, sidebar, and SEO; shared contact details stay in Site Settings", state: "Editable" },
   { name: "Book a Call", url: "/book", editor: "/admin/pages/book", action: "Edit Booking Page", scope: "Booking page copy, calendar URL, fallback message, information cards, and SEO", state: "Editable" },
   { name: "How I Work", url: "/process", editor: "/admin/pages/process", action: "Edit How I Work", scope: "Page text, sections, and SEO", state: "Editable" },
+  { name: "Footer (every page)", url: "/#site-footer", editor: "/admin/footer", action: "Edit Footer", scope: "Description under your name and footer link destinations", state: "Editable" },
   { name: "Privacy Policy", url: "/privacy", editor: "/admin/pages/privacy", action: "Edit Privacy Policy", scope: "Page text, sections, and SEO", state: "Editable" },
   { name: "Terms of Service", url: "/terms", editor: "/admin/pages/terms", action: "Edit Terms of Service", scope: "Page text, sections, and SEO", state: "Editable" },
 ];

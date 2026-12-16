@@ -51,7 +51,7 @@ const Footer = ({ settings, description, services }: {
       ...configuredLinks,
     ];
   return (
-    <footer className="site-footer bg-midnight border-t border-glass px-6">
+    <footer id="site-footer" className="site-footer scroll-mt-24 bg-midnight border-t border-glass px-6">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 gap-10 mb-12 sm:grid-cols-3 lg:grid-cols-5">
           <div className="sm:col-span-3 lg:col-span-2">

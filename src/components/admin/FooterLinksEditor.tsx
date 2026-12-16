@@ -36,7 +36,7 @@ export default function FooterLinksEditor({ settings }: { settings: FooterSettin
     <div className="glass-panel overflow-hidden">
       <div className="border-b border-glass px-6 py-5">
         <h2 className="text-lg font-semibold text-white">Footer links</h2>
-        <p className="mt-1 text-sm text-slate-muted">Update where each public footer item sends visitors. To change the short description under your name in the footer, edit the <a href="/admin/seo#site-description" className="text-electric underline">site description in Search &amp; Social Sharing</a>.</p>
+        <p className="mt-1 text-sm text-slate-muted">Update where each public footer item sends visitors. To change the short description under your name, use the <a href="/admin/footer#footer-description" className="text-electric underline">footer description</a>.</p>
       </div>
       <div className="divide-y divide-glass">
         {fields.map((field) => (
