@@ -22,7 +22,7 @@ function cms(db, getRole = () => 'OWNER', revalidated = []) {
     'next-auth': { getServerSession: async () => ({ user: { email: 'owner@example.com', role: getRole() } }) },
     '@/lib/password-reset': {}, '@/lib/auth': {}, '@/lib/prisma': { prisma: db }, '@/lib/demo-password': {}, '@/lib/site-settings': {},
     '@/lib/rich-text': richText, 'next/cache': { revalidatePath: (path) => revalidated.push(path) },
-    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/case-details': {}, '@/lib/page-content-schema': {},
+    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/case-details': {}, '@/lib/testimonials': { hasTemplateText: () => false }, '@/lib/page-content-schema': {},
     '@/lib/blog-options': blogOptions, '@/data/consulting.json': {}, '@/data/services': {}, '@/data/pricing': {},
   });
 }

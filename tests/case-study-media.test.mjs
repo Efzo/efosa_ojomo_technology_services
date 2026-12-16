@@ -56,7 +56,7 @@ function actions(db) {
     '@/lib/password-reset': {}, '@/lib/auth': {}, '@/lib/prisma': { prisma: db },
     '@/lib/demo-password': {}, '@/lib/site-settings': {}, '@/lib/rich-text': {},
     'next/cache': { revalidatePath() {} }, '@/lib/home-content': { homeSchema: require('zod').z.object({}) },
-    '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': detailsModule, '@/lib/page-content-schema': {},
+    '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': detailsModule, '@/lib/page-content-schema': {}, '@/lib/testimonials': { hasTemplateText: () => false },
     '@/data/consulting.json': catalog, '@/data/services': {}, '@/data/pricing': {},
   });
 }

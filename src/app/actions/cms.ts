@@ -14,6 +14,7 @@ import { PUBLIC_CONTENT_TAG, revalidatePublicPath as revalidatePath } from "@/li
 import { blogOptionsSchema, blogOptionsKey, blogImageUrlSchema } from "@/lib/blog-options";
 import { homeSchema } from "@/lib/home-content";
 import { caseDetailsSchema, screenshotUrlSchema, caseStudyLimits } from "@/lib/case-details";
+import { hasTemplateText } from "@/lib/testimonials";
 import { isManagedPageSlug } from "@/lib/page-content-schema";
 import consulting from "@/data/consulting.json";
 import { serviceAliases } from "@/data/services";
@@ -474,8 +475,16 @@ export async function deleteEngagement(id: string) {
 export async function updateTestimonials(input: unknown) {
   await requireRole(["OWNER", "EDITOR"]);
   const parsed = z.array(z.object({ id: z.string().trim().min(1).max(80), quote: z.string().trim().min(10).max(1000), name: z.string().trim().min(2).max(120), role: z.string().trim().min(2).max(120), company: z.string().trim().min(2).max(120), isPublished: z.boolean() })).max(30).safeParse(input);
-  if (!parsed.success) return { success: false, message: "Case study data is invalid. Check slugs, summaries, outcomes, and metrics." };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const row = typeof issue?.path[0] === "number" ? `Testimonial ${issue.path[0] + 1}` : "Testimonials";
+    const field = typeof issue?.path[1] === "string" ? ` ${issue.path[1]}` : "";
+    return { success: false, message: `${row}${field}: ${issue?.message ?? "invalid value"}. Nothing was saved.` };
+  }
   const value = parsed.data;
+  // Never publish the old editor's template text.
+  const template = value.find((item) => item.isPublished && hasTemplateText(item));
+  if (template) return { success: false, message: `“${template.name}” still has template text. Replace it with the client's real details, or untick Visible publicly. Nothing was saved.` };
   if (!dbReady()) setDemoSiteSetting("testimonials.items", JSON.stringify(value));
   else await prisma.siteSetting.upsert({ where: { key: "testimonials.items" }, update: { value: value as Prisma.InputJsonValue }, create: { key: "testimonials.items", value: value as Prisma.InputJsonValue } });
   await audit("testimonials.updated", "testimonials.items");

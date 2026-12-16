@@ -83,7 +83,7 @@ test('CMS changes persist all fields, refresh public consumers, and enforce role
     '@/lib/password-reset': {}, '@/lib/auth': {}, '@/lib/prisma': { prisma }, '@/lib/demo-password': {},
     '@/lib/site-settings': { setDemoSiteSetting: (key, value) => { stored = { key, value: JSON.parse(value) }; } },
     '@/lib/rich-text': {}, 'next/cache': { revalidatePath: (path) => revalidated.push(path) },
-    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': {},
+    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': {}, '@/lib/testimonials': { hasTemplateText: () => false },
     '@/lib/page-content-schema': {}, '@/data/consulting.json': {}, '@/data/services': serviceData, '@/data/pricing': pricing,
   });
   try {
@@ -262,7 +262,7 @@ test('service creation explicitly publishes or saves a draft, and publication up
     '@/lib/password-reset': {}, '@/lib/auth': {}, '@/lib/prisma': { prisma }, '@/lib/demo-password': {},
     '@/lib/site-settings': {}, '@/lib/rich-text': {}, 'next/cache': { revalidatePath: (path) => refreshed.push(path), revalidateTag: (...args) => expired.push(args) },
     '@/lib/public-cache': { PUBLIC_CONTENT_TAG: 'published-content-v1' },
-    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': {},
+    '@/lib/home-content': { homeSchema: require('zod').z.object({}) }, '@/lib/blog-options': load('src/lib/blog-options.ts'), '@/lib/case-details': {}, '@/lib/testimonials': { hasTemplateText: () => false },
     '@/lib/page-content-schema': {}, '@/data/consulting.json': consulting, '@/data/services': serviceData, '@/data/pricing': pricing,
   });
   const api = load('src/app/api/admin/services/route.ts', { '@/app/actions/cms': cms });
