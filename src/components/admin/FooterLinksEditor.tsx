@@ -12,7 +12,7 @@ const fields: Array<{ key: keyof FooterSettings; label: string; description: str
   { key: "fractionalTpmUrl", label: "Product & Technology Management", description: "The product and technology management service page." },
   { key: "aiArchitectureUrl", label: "Technology Advisory", description: "The technology advisory and solution architecture service page." },
   { key: "aboutUrl", label: "About", description: "The company or consultant profile page." },
-  { key: "processUrl", label: "How We Work", description: "The process page." },
+  { key: "processUrl", label: "How I Work", description: "The process page." },
   { key: "caseStudiesUrl", label: "Case Studies", description: "The case studies page." },
   { key: "contactUrl", label: "Contact", description: "The contact page." },
   { key: "privacyUrl", label: "Privacy Policy", description: "The privacy policy page." },

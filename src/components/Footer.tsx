@@ -9,6 +9,12 @@ const defaultServiceHrefs = {
   aiArchitectureUrl: "/services/software-architecture",
 };
 
+const audienceLinks = [
+  { href: "/for-founders", title: "Founders & Startups" },
+  { href: "/for-businesses", title: "Businesses" },
+  { href: "/for-enterprises", title: "Enterprises & Technology Teams" },
+];
+
 const Footer = ({ settings, description, services }: {
   settings?: FooterSettings;
   description?: string;
@@ -47,8 +53,8 @@ const Footer = ({ settings, description, services }: {
   return (
     <footer className="site-footer bg-midnight border-t border-glass px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-          <div className="col-span-1 md:col-span-2">
+        <div className="grid grid-cols-1 gap-10 mb-12 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="sm:col-span-3 lg:col-span-2">
             <Link href="/" aria-label="Efosa Ojomo, Product & Technology Consulting home" className="mb-6 flex items-center gap-3 text-2xl font-semibold tracking-tight">
               <Image src="/logo_pack/logo.png" alt="Efosa Ojomo logo" width={44} height={44} className="h-11 w-11 rounded-xl object-cover" />
               <span className="flex flex-col gap-1.5"><span className="leading-none">Efosa Ojomo</span><span className="text-xs font-medium leading-tight tracking-[0.08em] text-slate-muted">Product &amp; Technology Consulting</span></span>
@@ -75,10 +81,17 @@ const Footer = ({ settings, description, services }: {
           </div>
           
           <div>
+            <h4 className="font-bold text-white mb-6">Who I Work With</h4>
+            <ul className="space-y-4 text-slate-muted text-sm">
+              {audienceLinks.map(({ href, title }) => <li key={href}><Link href={href} className="hover:text-white transition-colors">{title}</Link></li>)}
+            </ul>
+          </div>
+
+          <div>
             <h4 className="font-bold text-white mb-6">Company</h4>
             <ul className="space-y-4 text-slate-muted text-sm">
               <li><Link href={footerSettings.aboutUrl} className="hover:text-white transition-colors">About</Link></li>
-              <li><Link href={footerSettings.processUrl} className="hover:text-white transition-colors">How We Work</Link></li>
+              <li><Link href={footerSettings.processUrl} className="hover:text-white transition-colors">How I Work</Link></li>
               <li><Link href={footerSettings.caseStudiesUrl} className="hover:text-white transition-colors">Case Studies</Link></li>
               <li><Link href="/engagements" className="hover:text-white transition-colors">Engagements & Pricing</Link></li>
               <li><Link href={footerSettings.contactUrl} className="hover:text-white transition-colors">Contact</Link></li>
