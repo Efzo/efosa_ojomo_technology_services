@@ -184,8 +184,9 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
             <textarea rows={4} className={longField} value={study.details?.lessons ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, lessons: e.target.value })} />
             <Counter value={study.details?.lessons} max={limits.lessons} />
           </label>
-          <div className="flex items-center justify-between gap-4 border-t border-glass pt-4">
-            <div className="flex items-center gap-4">
+          {messageKey === key && message && <p role="status" aria-live="polite" className="border-t border-glass pt-4 text-sm text-cyan-ai">{message}</p>}
+          <div className={`flex flex-wrap items-center justify-between gap-4 ${messageKey === key && message ? "" : "border-t border-glass pt-4"}`}>
+            <div className="flex flex-wrap items-center gap-4">
               <label className="flex items-center gap-2 text-sm text-slate-muted cursor-pointer">
                 <input type="checkbox" checked={study.isPublished || false} onChange={(e) => update(index, "isPublished", e.target.checked)} className="accent-electric" />
                 Published
@@ -198,7 +199,6 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
               </select>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-3">
-              {messageKey === key && <p role="status" aria-live="polite" className="text-sm text-cyan-ai">{message}</p>}
               <button type="button" onClick={() => remove(index)} className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-300 hover:bg-red-400/10 transition-colors">Remove</button>
               <button type="button" onClick={() => save(index)} disabled={saving} className="btn-primary px-4 py-2 text-sm disabled:opacity-50">
                 {saving ? "Saving..." : "Save"}
