@@ -46,8 +46,8 @@ export const navigationDefaults: NavigationItem[] = [
 ];
 
 export const seoDefaults: SeoSettings = {
-  title: "Efosa Ojomo Technology Services | Your Technology Partner",
-  description: "Websites, custom software, customer support systems, automation, and product leadership. Project delivery and ongoing care for businesses and founders.",
+  title: "Efosa Ojomo | Technical Product Management & AI Engineering",
+  description: "Technical product management, AI engineering, and solution architecture for founders, businesses, and technology teams, from product strategy to production.",
   ogImage: "/logo_pack/logo.png",
 };
 
