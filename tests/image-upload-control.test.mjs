@@ -5,62 +5,95 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 const require = createRequire(import.meta.url);
 
-// Drive the component's event handlers with isolated hook state; no real upload or database.
-function uploader(props) {
+const transpile = (path) => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+function load(path, resolve) {
+  const exports = {};
+  new Function('require', 'exports', transpile(path))(resolve, exports);
+  return exports;
+}
+// The real upload helpers, so content-type and response handling are exercised as shipped.
+const uploadLib = load('../src/lib/blog-image-upload.ts', require);
+
+// Drive the component's event handlers with isolated hook state. Blob storage and the session are stubbed; no network.
+function uploader(props, { blobUpload, userId = 'user-1' } = {}) {
   const state = []; let cursor = 0;
   const react = { ...require('react'), useState: (initial) => { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], (next) => { state[index] = typeof next === 'function' ? next(state[index]) : next; }]; }, useRef: () => ({ current: null }) };
-  const js = ts.transpileModule(readFileSync(new URL('../src/components/admin/CaseImageUpload.tsx', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  const exports = {};
-  new Function('require', 'exports', js)((name) => name === 'react' ? react : require(name), exports);
+  const modules = {
+    react,
+    'next-auth/react': { getSession: async () => (userId ? { user: { id: userId } } : null) },
+    '@vercel/blob/client': { upload: blobUpload ?? (async (pathname) => ({ pathname })) },
+    '@/lib/blog-image-upload': uploadLib,
+  };
+  const component = load('../src/components/admin/CaseImageUpload.tsx', (name) => modules[name] ?? require(name));
   return () => {
     cursor = 0;
-    const tree = exports.default(props);
     const nodes = [];
     const visit = (node) => { if (!node?.props) return; nodes.push(node); for (const child of [node.props.children].flat(Infinity)) visit(child); };
-    visit(tree);
+    visit(component.default(props));
     return { file: nodes.find((node) => node.props.type === 'file'), description: nodes.find((node) => node.type === 'input' && node.props.maxLength === 300), button: nodes.find((node) => node.type === 'button'), status: nodes.find((node) => node.props.role === 'status') };
   };
 }
+const png = (name = 'screenshot.png', size = 16) => new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, ...new Array(Math.max(0, size - 8)).fill(0)])], name, { type: 'image/png' });
 
-test('image picker is clickable without alt text, with explicit validation before upload', async () => {
+test('choosing an image uploads it directly to storage and attaches it without a description', async () => {
   const originalFetch = globalThis.fetch;
-  const busy = []; let attached; let calls = 0;
+  const busy = []; let attached; let uploadedPath;
   globalThis.fetch = async (url, request) => {
-    calls++; assert.equal(url, '/api/admin/media');
-    assert.equal(request.body.get('altText'), 'A useful portrait description');
-    assert.equal(request.body.get('files').name, 'portrait.png');
-    return { ok: true, json: async () => ({ assets: [{ id: 'portrait' }] }) };
+    assert.equal(url, '/api/admin/media/image-upload/complete');
+    const body = JSON.parse(request.body);
+    assert.equal(body.pathname, uploadedPath);
+    assert.equal(body.alt, 'Case study screenshot');
+    return new Response(JSON.stringify({ asset: { id: 'shot-1' } }), { status: 200 });
   };
-  const render = uploader({ context: 'page', onUpload: (...values) => { attached = values; }, onBusyChange: (value) => busy.push(value) });
+  const render = uploader({ onUpload: (...values) => { attached = values; }, onBusyChange: (value) => busy.push(value) }, {
+    blobUpload: async (pathname, file, options) => {
+      uploadedPath = pathname;
+      assert.match(pathname, /^media\/blog\/user-1\/[a-f0-9-]{36}\/screenshot\.png$/);
+      assert.equal(options.access, 'private');
+      assert.equal(options.handleUploadUrl, '/api/admin/media/image-upload');
+      return { pathname };
+    },
+  });
   try {
     assert.equal(render().file.props.disabled, false);
-    render().file.props.onChange({ target: { files: [new File(['image'], 'portrait.png', { type: 'image/png' })] } });
-    assert.equal(render().button.props.disabled, false);
-    await render().button.props.onClick();
-    assert.match(render().status.props.children, /description before uploading/);
-    assert.equal(calls, 0);
-    render().description.props.onChange({ target: { value: 'A useful portrait description' } });
-    await render().button.props.onClick();
-    assert.deepEqual(attached, ['/api/media/portrait', 'A useful portrait description']);
+    await render().file.props.onChange({ target: { files: [png()] } });
+    assert.deepEqual(attached, ['/api/media/shot-1', 'Case study screenshot']);
     assert.deepEqual(busy, [true, false]);
-    assert.match(render().status.props.children, /Save & Publish/);
-    assert.equal(render().button.props.disabled, true);
+    assert.match(render().status.props.children, /Click Save/);
+    assert.equal(render().button, undefined);
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('portrait upload reports unsupported files and provider errors without attaching an image', async () => {
+test('a typed description is used for the uploaded image', async () => {
+  const originalFetch = globalThis.fetch;
+  let attached;
+  globalThis.fetch = async () => new Response(JSON.stringify({ asset: { id: 'portrait' } }), { status: 200 });
+  const render = uploader({ context: 'page', initialAlt: 'A useful portrait description', onUpload: (...values) => { attached = values; } });
+  try {
+    await render().file.props.onChange({ target: { files: [png('portrait.png')] } });
+    assert.deepEqual(attached, ['/api/media/portrait', 'A useful portrait description']);
+    assert.match(render().status.props.children, /Save & Publish/);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('unsupported, oversized, and failed uploads report an error without attaching an image', async () => {
   const originalFetch = globalThis.fetch;
   let attached = false;
-  const render = uploader({ initialAlt: 'Portrait description', onUpload: () => { attached = true; } });
+  const render = uploader({ initialAlt: 'Screenshot description', onUpload: () => { attached = true; } });
   try {
-    render().file.props.onChange({ target: { files: [new File(['pdf'], 'private.pdf', { type: 'application/pdf' })], value: 'private.pdf' } });
-    assert.match(render().status.props.children, /Use PNG/);
-    assert.equal(render().button.props.disabled, true);
-    render().file.props.onChange({ target: { files: [new File(['image'], 'photo.png', { type: 'image/png' })] } });
-    globalThis.fetch = async () => ({ ok: false, json: async () => ({ message: 'Vercel Blob is not configured.' }) });
-    await render().button.props.onClick();
-    assert.equal(render().status.props.children, 'Vercel Blob is not configured.');
+    await render().file.props.onChange({ target: { files: [new File(['pdf'], 'private.pdf', { type: 'application/pdf' })], value: 'private.pdf' } });
+    assert.match(render().status.props.children, /PNG, JPEG/);
+
+    const big = { name: 'huge.png', type: 'image/png', size: 11 * 1024 * 1024 };
+    const target = { files: [big], value: 'huge.png' };
+    await render().file.props.onChange({ target });
+    assert.match(render().status.props.children, /up to 10 MB/);
+    assert.equal(target.value, '');
+
+    globalThis.fetch = async () => new Response(JSON.stringify({ message: 'Sign in again before attaching the image.' }), { status: 401 });
+    await render().file.props.onChange({ target: { files: [png('photo.png')] } });
+    assert.equal(render().status.props.children, 'Sign in again before attaching the image.');
+    assert.equal(render().button.props.children, 'Retry upload');
     assert.equal(attached, false);
-    assert.equal(render().button.props.disabled, false);
   } finally { globalThis.fetch = originalFetch; }
 });

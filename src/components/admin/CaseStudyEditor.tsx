@@ -1,7 +1,7 @@
 "use client";
 
 import CaseStudyMediaEditor from "./CaseStudyMediaEditor";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveCaseStudy, deleteCaseStudy } from "@/app/actions/cms";
 import type { CaseStudy } from "@/types";
@@ -45,8 +45,23 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
   const statusLabel: Record<string, string> = { DRAFT: "Draft", IN_REVIEW: "In review", PUBLISHED: "Published", ARCHIVED: "Archived" };
   const [saving, setSaving] = useState(false);
 
-  const update = (index: number, key: keyof CaseStudy, value: CaseStudy[keyof CaseStudy]) =>
+  // Rows edited since their last successful save.
+  const [dirty, setDirty] = useState<Set<string>>(() => new Set());
+  const markDirty = (index: number, value: boolean) => setDirty((current) => {
+    const next = new Set(current);
+    if (value) next.add(keys[index]); else next.delete(keys[index]);
+    return next;
+  });
+  useEffect(() => {
+    if (!dirty.size) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const update = (index: number, key: keyof CaseStudy, value: CaseStudy[keyof CaseStudy]) => {
     setRows((current) => current.map((study, studyIndex) => studyIndex === index ? { ...study, [key]: value } : study));
+    markDirty(index, true);
+  };
 
   const add = () => {
     const key = `new-${nextKey.current++}`;
@@ -98,8 +113,11 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
       const row = rows[index];
       const result = await saveCaseStudy(row.details ? { ...row, details: { ...row.details, features: cleanFeatures(row.details.features) } } : row);
       setMessage(result.message);
-      if (result.success && result.id) update(index, "id", result.id);
-    } catch { setMessage("The case study could not be saved. Your edits are still here; please try again."); }
+      if (result.success) {
+        markDirty(index, false);
+        if (result.id) setRows((current) => current.map((study, studyIndex) => studyIndex === index ? { ...study, id: result.id } : study));
+      }
+    } catch { setMessage("The case study could not be saved. Your edits are still here. If the admin was just updated, copy your edits, reload the page, and paste them back."); }
     finally { setSaving(false); }
   };
 
@@ -125,7 +143,7 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
               <span className="block truncate text-lg font-semibold">{study.title || "Untitled case study"}</span>
               <span className="mt-1 block truncate text-sm text-slate-muted">/{study.slug || ""}{study.category ? ` · ${study.category}` : ""}</span>
             </span>
-            {!study.id && <span className="rounded-full border border-electric/40 px-2.5 py-1 text-xs text-electric">Not saved yet</span>}
+            {!study.id ? <span className="rounded-full border border-electric/40 px-2.5 py-1 text-xs text-electric">Not saved yet</span> : dirty.has(key) && <span className="rounded-full border border-amber-400/50 px-2.5 py-1 text-xs text-amber-300">Unsaved changes</span>}
             <span className="rounded-full border border-glass px-2.5 py-1 text-xs text-slate-muted">{statusLabel[study.status || "DRAFT"]}{study.isPublished ? " · Live" : " · Hidden"}</span>
             <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-slate-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
           </button>
@@ -162,7 +180,7 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
             <input value={(study.stack || []).join(", ") || ""} onChange={(e) => update(index, "stack", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
           </label>
 
-          <CaseStudyMediaEditor images={study.images ?? []} details={{ ...emptyCaseDetails, ...study.details }} disabled={saving} onChange={(images, details) => setRows((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, images, details } : row))} />
+          <CaseStudyMediaEditor images={study.images ?? []} details={{ ...emptyCaseDetails, ...study.details }} disabled={saving} onChange={(images, details) => { setRows((current) => current.map((row, rowIndex) => rowIndex === index ? { ...row, images, details } : row)); markDirty(index, true); }} />
           <label className="block text-sm text-slate-muted">Technical trade-offs
             <Hint>Decisions where you chose one option over another, and why. Optional.</Hint>
             <textarea rows={4} className={longField} value={study.details?.tradeoffs ?? ""} onChange={(e) => update(index, "details", { ...emptyCaseDetails, ...study.details, tradeoffs: e.target.value })} />
