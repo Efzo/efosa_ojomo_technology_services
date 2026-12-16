@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { contentDisposition } from "@/lib/content-disposition";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -26,13 +27,12 @@ export async function GET(_request: Request, context: RouteContext) {
     if (!result) return NextResponse.json({ message: "The media asset could not be found in storage." }, { status: 404 });
     if (result.statusCode === 304 || !result.stream) return new Response(null, { status: 304 });
 
-    const filename = asset.filename.replace(/[\r\n"\\]/g, "_");
     return new Response(result.stream, {
       status: 200,
       headers: {
         "Content-Type": result.blob.contentType || asset.mimeType || "application/octet-stream",
         "Content-Length": String(result.blob.size),
-        "Content-Disposition": `inline; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(asset.filename)}`,
+        "Content-Disposition": contentDisposition("inline", asset.filename),
         "Cache-Control": "private, no-store",
       },
     });

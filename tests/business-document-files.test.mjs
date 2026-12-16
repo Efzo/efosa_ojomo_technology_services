@@ -74,6 +74,7 @@ test('downloads deny non-owners before reading storage and return files as priva
   const route = load('src/app/api/admin/business/files/[id]/route.ts', {
     '@/lib/business/access': { businessDatabaseReady: () => true, requireBusinessOwner: async () => { if (!permitted) throw new Error('denied'); return 'owner'; } },
     '@/lib/prisma': { prisma: { businessDocumentFile: { findUnique: async () => ({ storageKey: pathname, filename: 'Acme signed agreement.pdf', mimeType: 'application/pdf' }) } } },
+    '@/lib/content-disposition': load('src/lib/content-disposition.ts'),
     '@vercel/blob': { get: async () => { storageReads++; return { statusCode: 200, stream: new ReadableStream({ start(c) { c.enqueue(new Uint8Array([1, 2, 3])); c.close(); } }), blob: { size: 3 } }; } },
   });
   const context = { params: Promise.resolve({ id: 'file1' }) };
