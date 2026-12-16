@@ -1,21 +1,37 @@
 "use client";
 
 import CaseStudyMediaEditor from "./CaseStudyMediaEditor";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { saveCaseStudy, deleteCaseStudy } from "@/app/actions/cms";
 import type { CaseStudy } from "@/types";
 import { emptyCaseDetails } from "@/lib/case-details";
 
 export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
   const [rows, setRows] = useState<Partial<CaseStudy>[]>(studies);
+  // Stable keys let new (unsaved) rows keep their open state while the list changes.
+  const [keys, setKeys] = useState(() => studies.map((study) => study.id));
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const nextKey = useRef(0);
   const [message, setMessage] = useState("");
+  const [messageKey, setMessageKey] = useState<string | null>(null);
+  const toggle = (key: string) => setOpen((current) => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
+  const statusLabel: Record<string, string> = { DRAFT: "Draft", IN_REVIEW: "In review", PUBLISHED: "Published", ARCHIVED: "Archived" };
   const [saving, setSaving] = useState(false);
 
   const update = (index: number, key: keyof CaseStudy, value: CaseStudy[keyof CaseStudy]) =>
     setRows((current) => current.map((study, studyIndex) => studyIndex === index ? { ...study, [key]: value } : study));
 
   const add = () => {
-    setRows((current) => [...current, {
+    const key = `new-${nextKey.current++}`;
+    setKeys((current) => [key, ...current]);
+    setOpen((current) => new Set(current).add(key));
+    requestAnimationFrame(() => document.getElementById(`case-study-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    setRows((current) => [{
       slug: `case-study-${current.length + 1}`,
       title: "New case study",
       category: "Custom Software Engineering",
@@ -32,19 +48,21 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
       relatedServices: [],
       isPublished: false,
       status: "DRAFT"
-    }]);
+    }, ...current]);
   };
 
   const remove = async (index: number) => {
     const study = rows[index];
-    if (!study.id) {
+    const drop = () => {
       setRows((current) => current.filter((_, studyIndex) => studyIndex !== index));
-      return;
-    }
+      setKeys((current) => current.filter((_, keyIndex) => keyIndex !== index));
+    };
+    setMessageKey(null);
+    if (!study.id) { drop(); return; }
     if (!confirm("Are you sure you want to delete this case study?")) return;
     const result = await deleteCaseStudy(study.id);
     if (result.success) {
-      setRows((current) => current.filter((_, studyIndex) => studyIndex !== index));
+      drop();
       setMessage(result.message);
     } else {
       setMessage(result.message);
@@ -53,6 +71,7 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
 
   const save = async (index: number) => {
     setSaving(true);
+    setMessageKey(keys[index]);
     try {
       const result = await saveCaseStudy(rows[index]);
       setMessage(result.message);
@@ -71,8 +90,23 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
         <button type="button" onClick={add} className="btn-secondary">Add case study</button>
       </div>
 
-      {rows.map((study, index) => (
-        <article key={study.id || `new-${index}`} className="glass-panel space-y-4 p-6 border border-glass">
+      {!messageKey && <p role="status" aria-live="polite" className="text-sm text-cyan-ai empty:hidden">{message}</p>}
+
+      {rows.map((study, index) => {
+        const key = keys[index];
+        const isOpen = open.has(key);
+        return (
+        <article key={key} id={`case-study-${key}`} className="glass-panel scroll-mt-28 border border-glass">
+          <button type="button" aria-expanded={isOpen} aria-controls={`case-study-form-${key}`} onClick={() => toggle(key)} className="flex w-full flex-wrap items-center gap-3 p-5 text-left sm:p-6">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-lg font-semibold">{study.title || "Untitled case study"}</span>
+              <span className="mt-1 block truncate text-sm text-slate-muted">/{study.slug || ""}{study.category ? ` · ${study.category}` : ""}</span>
+            </span>
+            {!study.id && <span className="rounded-full border border-electric/40 px-2.5 py-1 text-xs text-electric">Not saved yet</span>}
+            <span className="rounded-full border border-glass px-2.5 py-1 text-xs text-slate-muted">{statusLabel[study.status || "DRAFT"]}{study.isPublished ? " · Live" : " · Hidden"}</span>
+            <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-slate-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
+          </button>
+          <div id={`case-study-form-${key}`} hidden={!isOpen} className="space-y-4 border-t border-glass p-5 sm:p-6">
           <div className="grid gap-4 md:grid-cols-3">
             <label className="text-sm text-slate-muted">Title
               <input value={study.title || ""} onChange={(e) => update(index, "title", e.target.value)} className="mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none focus:border-electric" />
@@ -140,19 +174,18 @@ export default function CaseStudyEditor({ studies }: { studies: CaseStudy[] }) {
                 <option value="ARCHIVED">Archived</option>
               </select>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {messageKey === key && <p role="status" aria-live="polite" className="text-sm text-cyan-ai">{message}</p>}
               <button type="button" onClick={() => remove(index)} className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-300 hover:bg-red-400/10 transition-colors">Remove</button>
               <button type="button" onClick={() => save(index)} disabled={saving} className="btn-primary px-4 py-2 text-sm disabled:opacity-50">
                 {saving ? "Saving..." : "Save"}
               </button>
             </div>
           </div>
+          </div>
         </article>
-      ))}
-
-      <div className="flex items-center justify-between gap-4 mt-8">
-        <p role="status" aria-live="polite" className="text-sm text-cyan-ai">{message}</p>
-      </div>
+        );
+      })}
     </div>
   );
 }
