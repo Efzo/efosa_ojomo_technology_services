@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import PortfolioImage from "@/components/PortfolioImage";
 import { getManagedPageContent, managedPageMetadata } from "@/lib/managed-pages";
 import PagePreviewBanner from "@/components/admin/PagePreviewBanner";
 import { getPortfolioProjects } from "@/lib/portfolio-store";
@@ -35,8 +35,7 @@ export default async function PortfolioPage() {
         ) : (
           <div className="editorial-list">
             {work.map((item) => {
-              const imageLink = item.demoUrl || (item.caseStudySlug ? `/case-studies/${item.caseStudySlug}` : "");
-              const image = item.imageUrl && <Image src={item.imageUrl} alt={item.imageAlt || `${item.title} project screenshot`} width={1000} height={625} unoptimized className="h-auto w-full rounded-sm border border-glass" />;
+              const caseStudyHref = item.caseStudySlug ? `/case-studies/${item.caseStudySlug}` : "";
               return (
                 <article key={item.key} className="editorial-row editorial-split">
                   <div>
@@ -55,9 +54,13 @@ export default async function PortfolioPage() {
                   <div>
                     <p className="max-w-prose text-slate-muted">{item.summary}</p>
                     {item.tags.length > 0 && <ul aria-label={`${item.title} technologies`} className="mt-4 flex flex-wrap gap-2">{item.tags.map((tag) => <li key={tag} className="rounded border border-electric/20 bg-electric/10 px-2 py-1 text-xs text-electric">{tag}</li>)}</ul>}
-                    {image && (item.demoUrl
-                      ? <a href={item.demoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${content.demoCta}: ${item.title} (opens in a new tab)`} className="mt-6 block">{image}</a>
-                      : imageLink ? <Link href={imageLink} aria-label={`${content.caseStudyCta}: ${item.title}`} className="mt-6 block">{image}</Link> : <div className="mt-6">{image}</div>)}
+                    {item.imageUrl && <PortfolioImage
+                      src={item.imageUrl}
+                      alt={item.imageAlt || `${item.title} project screenshot`}
+                      href={item.demoUrl || caseStudyHref || undefined}
+                      external={Boolean(item.demoUrl)}
+                      label={item.demoUrl ? `${content.demoCta}: ${item.title} (opens in a new tab)` : `${content.caseStudyCta}: ${item.title}`}
+                    />}
                   </div>
                 </article>
               );

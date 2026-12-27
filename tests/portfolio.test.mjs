@@ -88,3 +88,24 @@ test('the portfolio page copy has defaults that validate', () => {
   assert.equal(pages.pagePath('portfolio'), '/portfolio');
   assert.ok(pages.managedPageNames.portfolio);
 });
+
+test('a managed screenshot is public only while a visible saved project uses it', async () => {
+  const records = new Map();
+  let reads = 0;
+  const route = load('src/app/api/media/[id]/route.ts', {
+    '@/lib/site-appearance': load('src/lib/site-appearance.ts'),
+    '@vercel/blob': { get: async () => { reads++; return { statusCode: 200, stream: new ReadableStream({ start(controller) { controller.close(); } }) }; } },
+    '@/lib/prisma': { prisma: {
+      caseStudy: { findFirst: async () => null }, blogPost: { findFirst: async () => null }, page: { findFirst: async () => null },
+      siteSetting: { findUnique: async ({ where }) => records.get(where.key) },
+      mediaAsset: { findUnique: async () => ({ mimeType: 'image/png', url: 'https://store.private.blob.vercel-storage.com/shot.png', storageKey: 'shot' }) },
+    } },
+  });
+  const request = () => route.GET(new Request('https://portfolio.test/api/media/shot'), { params: Promise.resolve({ id: 'shot' }) });
+  assert.equal((await request()).status, 404);
+  records.set(portfolio.portfolioSettingKey, { value: [{ ...project, imageUrl: '/api/media/shot', imageAlt: 'Shot', isPublished: false }] });
+  assert.equal((await request()).status, 404, 'a hidden project does not make its image public');
+  records.set(portfolio.portfolioSettingKey, { value: [{ ...project, imageUrl: '/api/media/shot', imageAlt: 'Shot', isPublished: true }] });
+  assert.equal((await request()).status, 200);
+  assert.equal(reads, 1);
+});

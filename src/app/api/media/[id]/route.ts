@@ -2,6 +2,14 @@ import { get } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { companyLogosKey, pageImagesKey, readCompanyLogos, readPageImages } from "@/lib/site-appearance";
 
+// Same key as portfolioSettingKey in src/lib/portfolio.ts. Kept literal so this route's tests can load it on its own.
+const portfolioProjectsKey = "portfolio.projects";
+
+/** True when a visible portfolio project uses this image. */
+function usedByVisibleProject(value: unknown, path: string) {
+  return Array.isArray(value) && value.some((item) => Boolean(item) && typeof item === "object" && (item as { isPublished?: unknown }).isPublished === true && (item as { imageUrl?: unknown }).imageUrl === path);
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
@@ -16,14 +24,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const asset = await prisma.mediaAsset.findUnique({ where: { id } });
     if (!asset || !["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif"].includes(asset.mimeType)) return new Response(null, { status: 404 });
     if (!referenced) {
-      const [logos, images] = await Promise.all([
+      const [logos, images, portfolio] = await Promise.all([
         prisma.siteSetting.findUnique({ where: { key: companyLogosKey }, select: { value: true } }),
         prisma.siteSetting.findUnique({ where: { key: pageImagesKey }, select: { value: true } }),
+        prisma.siteSetting.findUnique({ where: { key: portfolioProjectsKey }, select: { value: true } }),
       ]);
       const path = `/api/media/${id}`;
       const hasLogo = readCompanyLogos(logos?.value).some((logo) => logo.logoUrl === path || logo.logoUrl === asset.url);
       const hasImage = Object.values(readPageImages(images?.value)).some((image) => image?.url === path);
-      if (!hasLogo && !hasImage) return new Response(null, { status: 404 });
+      const hasProject = usedByVisibleProject(portfolio?.value, path);
+      if (!hasLogo && !hasImage && !hasProject) return new Response(null, { status: 404 });
     }
     const result = await get(asset.storageKey, { access: "private" });
     if (!result || result.statusCode !== 200 || !result.stream) return new Response(null, { status: 404 });

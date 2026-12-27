@@ -11,6 +11,9 @@ type CaseStudyOption = { slug: string; title: string };
 
 const inputClass = "mt-2 w-full rounded-lg border border-glass bg-white/5 px-3 py-2 text-white outline-none placeholder:text-slate-muted/60 focus:border-electric";
 
+// Managed uploads are only public once a saved, visible project uses them, so preview them through the admin route.
+function previewUrl(url: string) { return url.trim().replace(/^\/api\/media\//, "/api/admin/media/"); }
+
 function toRow(project: PortfolioProject): Row { return { ...project, tagsText: project.tags.join(", ") }; }
 function toProject({ tagsText, ...project }: Row, index: number): PortfolioProject {
   return { ...project, title: project.title.trim(), category: project.category.trim(), summary: project.summary.trim(), demoUrl: project.demoUrl.trim(), repoUrl: project.repoUrl.trim(), imageUrl: project.imageUrl.trim(), imageAlt: project.imageAlt.trim(), tags: parsePortfolioTags(tagsText), order: index + 1 };
@@ -157,7 +160,7 @@ export default function PortfolioEditor({ projects, caseStudies }: { projects: P
             <h3 className="text-sm font-semibold">Screenshot (optional)</h3>
             {row.imageUrl.trim() && <div className="flex flex-wrap items-start gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={row.imageUrl} alt={row.imageAlt || "Project screenshot preview"} className="h-28 w-auto rounded border border-glass object-contain" />
+              <img src={previewUrl(row.imageUrl)} alt={row.imageAlt || "Project screenshot preview"} className="h-28 w-auto rounded border border-glass object-contain" />
               <button type="button" onClick={() => { update(index, "imageUrl", ""); update(index, "imageAlt", ""); }} className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-300">Remove image</button>
             </div>}
             <CaseImageUpload key={`${row.id}-${row.imageUrl}`} initialAlt={row.imageAlt || (row.title.trim() ? `${row.title.trim()} screenshot` : "")} disabled={saving} onBusyChange={setUploading} onUpload={(url, alt) => { update(index, "imageUrl", url); if (alt) update(index, "imageAlt", alt); }} />
