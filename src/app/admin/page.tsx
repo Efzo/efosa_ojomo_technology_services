@@ -24,7 +24,7 @@ export default async function AdminDashboard() {
     { title: "Update a service", href: "/admin/services", description: "Change service descriptions and deliverables." },
     { title: "Manage offers and prices", href: "/admin/packages", description: "Update inclusions, add-ons, and public price visibility." },
     { title: "Update a project story", href: "/admin/case-studies", description: "Edit case studies and add approved screenshots." },
-    { title: "Add a live demo", href: "/admin/portfolio", description: "Add, reorder, or hide projects on your public Portfolio page." },
+    { title: "Add a live demo", href: "/admin/portfolio", description: "Add, reorder, or hide projects and case studies on your public Portfolio page." },
   ];
   const cards = data ? [["Total inquiries", data.totalLeads, "/admin/leads"], ["New inquiries", data.newLeads, "/admin/leads"], ["Qualified inquiries", data.qualifiedLeads, "/admin/leads"], ["Won engagements", data.wonLeads, "/admin/leads"], ["Published articles", data.publishedPosts, "/admin/blog"], ["Draft articles", data.draftPosts, "/admin/blog"], ["Published services", data.services, "/admin/services"], ["Images and files", data.media, "/admin/media"]] : [];
   return <div className="space-y-10">

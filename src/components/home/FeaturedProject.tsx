@@ -19,8 +19,8 @@ export default function FeaturedProject({ content, image, totalStudies = 1 }: {
             <Link href={`/case-studies/${content.slug}`} className="editorial-link">
               {content.cta}<ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-            {totalStudies > 1 && <Link href="/case-studies" className="editorial-link">
-              View all {totalStudies} case studies<ArrowUpRight size={16} aria-hidden="true" />
+            {totalStudies > 1 && <Link href="/portfolio" className="editorial-link">
+              See all work and live demos<ArrowUpRight size={16} aria-hidden="true" />
             </Link>}
           </div>
         </div>

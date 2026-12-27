@@ -13,7 +13,7 @@ const fields: Array<{ key: keyof FooterSettings; label: string; description: str
   { key: "aiArchitectureUrl", label: "Technology Advisory", description: "The technology advisory and solution architecture service page." },
   { key: "aboutUrl", label: "About", description: "The company or consultant profile page." },
   { key: "processUrl", label: "How I Work", description: "The process page." },
-  { key: "caseStudiesUrl", label: "Case Studies", description: "The case studies page." },
+  { key: "caseStudiesUrl", label: "Portfolio", description: "The Portfolio page, with live demos and case studies." },
   { key: "contactUrl", label: "Contact", description: "The contact page." },
   { key: "privacyUrl", label: "Privacy Policy", description: "The privacy policy page." },
   { key: "termsUrl", label: "Terms of Service", description: "The terms page." },

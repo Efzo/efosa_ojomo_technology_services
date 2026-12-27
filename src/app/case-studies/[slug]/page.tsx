@@ -35,8 +35,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   return (
     <main className="min-h-screen bg-midnight text-platinum pt-36 pb-20 px-6">
       <div className="max-w-4xl mx-auto">
-        <Link href="/case-studies" className="text-electric hover:underline mb-8 inline-block">
-          ← Back to Case Studies
+        <Link href="/portfolio" className="text-electric hover:underline mb-8 inline-block">
+          ← Back to Portfolio
         </Link>
 
         <header className="page-intro">
