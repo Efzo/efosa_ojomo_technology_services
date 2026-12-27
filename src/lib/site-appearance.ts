@@ -12,7 +12,7 @@ export const pageImagePlacements = {
   "for-enterprises": { label: "Enterprise landing page hero", href: "/for-enterprises" },
   services: { label: "Services page hero", href: "/services" },
   about: { label: "About page hero", href: "/about" },
-  "case-studies": { label: "Case Studies page hero", href: "/case-studies" },
+  "case-studies": { label: "Portfolio page hero", href: "/portfolio" },
 } as const;
 export type PageImagePlacement = keyof typeof pageImagePlacements;
 

@@ -1,3 +1,4 @@
+// The Portfolio page lists live demo projects and published case studies together.
 // Portfolio projects are stored as one JSON list in SiteSetting, like testimonials,
 // so the feature needs no database migration. Keep this file free of imports: the
 // unit tests transpile it on its own.
@@ -65,12 +66,38 @@ export const portfolioDefaults: PortfolioProject[] = [
   },
 ];
 
-/** Published projects with a live demo, in display order. */
-export function publicPortfolioProjects<T extends Pick<PortfolioProject, "isPublished" | "demoUrl" | "order" | "title">>(items: T[]): T[] {
-  return items
-    .filter((item) => item.isPublished && item.demoUrl.trim().length > 0)
+/** The fields of a published case study the Portfolio page shows. */
+export type PortfolioCaseStudy = { slug: string; title: string; category: string; summary: string; images: string[]; stack: string[] };
+
+/** One row on the public Portfolio page: a project, a case study, or a project linked to its case study. */
+export type PortfolioWorkItem = Pick<PortfolioProject, "title" | "category" | "summary" | "demoUrl" | "repoUrl" | "caseStudySlug" | "tags" | "imageUrl" | "imageAlt"> & { key: string };
+
+/**
+ * Builds the public Portfolio list. Visible projects come first, in their admin order.
+ * A project's case study link is kept only while that case study is published, and a
+ * project with neither a demo nor a published case study is left out. Every published
+ * case study that no visible project links to follows, so no write-up disappears.
+ */
+export function buildPortfolioWork(projects: PortfolioProject[], caseStudies: PortfolioCaseStudy[]): PortfolioWorkItem[] {
+  const published = new Set(caseStudies.map((study) => study.slug));
+  const visible = projects
+    .filter((project) => project.isPublished)
     .slice()
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+  const items: PortfolioWorkItem[] = visible.flatMap((project) => {
+    const caseStudySlug = project.caseStudySlug && published.has(project.caseStudySlug) ? project.caseStudySlug : "";
+    const demoUrl = project.demoUrl.trim();
+    if (!demoUrl && !caseStudySlug) return [];
+    const { id, title, category, summary, repoUrl, tags, imageUrl, imageAlt } = project;
+    return [{ key: id, title, category, summary, demoUrl, repoUrl, caseStudySlug, tags, imageUrl, imageAlt }];
+  });
+  const linked = new Set(visible.map((project) => project.caseStudySlug).filter(Boolean));
+  for (const study of caseStudies) {
+    if (linked.has(study.slug)) continue;
+    linked.add(study.slug);
+    items.push({ key: `case-study-${study.slug}`, title: study.title, category: study.category, summary: study.summary, demoUrl: "", repoUrl: "", caseStudySlug: study.slug, tags: study.stack.slice(0, portfolioLimits.tags), imageUrl: study.images[0] ?? "", imageAlt: "" });
+  }
+  return items;
 }
 
 /** Turns "Next.js, RAG,  rag" into ["Next.js", "RAG"]: trimmed, no blanks, no repeats. */

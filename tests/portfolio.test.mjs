@@ -24,15 +24,31 @@ test('starter projects are Citewise and Forma with live demos, and they validate
   assert.equal(schema.portfolioProjectsSchema.safeParse(portfolio.portfolioDefaults).success, true);
 });
 
-test('only visible projects with a demo URL are public, in display order', () => {
-  const items = [
-    { ...project, id: 'b', title: 'Beta', order: 2 },
-    { ...project, id: 'a', title: 'Alpha', order: 1 },
-    { ...project, id: 'hidden', isPublished: false, order: 0 },
-    { ...project, id: 'no-demo', demoUrl: '  ', order: 0 },
+const study = (slug, title) => ({ slug, title, category: 'Case Study', summary: `${title} summary.`, images: [`/api/media/${slug}`], stack: ['Next.js'] });
+
+test('the Portfolio list shows visible projects in order, then unlinked case studies', () => {
+  const projects = [
+    { ...project, id: 'b', title: 'Beta', order: 2, caseStudySlug: 'beta' },
+    { ...project, id: 'a', title: 'Alpha', order: 1, caseStudySlug: '' },
+    { ...project, id: 'hidden', isPublished: false, order: 0, caseStudySlug: 'gamma' },
+    { ...project, id: 'nothing', demoUrl: '', caseStudySlug: '', order: 0 },
   ];
-  assert.deepEqual(portfolio.publicPortfolioProjects(items).map((item) => item.id), ['a', 'b']);
-  assert.deepEqual(items.map((item) => item.id), ['b', 'a', 'hidden', 'no-demo'], 'the input list is not reordered');
+  const work = portfolio.buildPortfolioWork(projects, [study('beta', 'Beta'), study('clinchdesk', 'ClinchDesk'), study('gamma', 'Gamma')]);
+  assert.deepEqual(work.map((item) => item.key), ['a', 'b', 'case-study-clinchdesk', 'case-study-gamma']);
+  assert.equal(work[1].caseStudySlug, 'beta');
+  const clinchdesk = work[2];
+  assert.equal(clinchdesk.demoUrl, '', 'a case study without a project has no demo button');
+  assert.equal(clinchdesk.caseStudySlug, 'clinchdesk');
+  assert.equal(clinchdesk.imageUrl, '/api/media/clinchdesk');
+  assert.deepEqual(projects.map((item) => item.id), ['b', 'a', 'hidden', 'nothing'], 'the input list is not reordered');
+});
+
+test('case study links are dropped when the case study is not published', () => {
+  const work = portfolio.buildPortfolioWork([
+    { ...project, id: 'demo', caseStudySlug: 'draft' },
+    { ...project, id: 'study-only', demoUrl: '', caseStudySlug: 'draft' },
+  ], []);
+  assert.deepEqual(work.map((item) => [item.key, item.caseStudySlug]), [['demo', '']]);
 });
 
 test('tags are trimmed, de-duplicated, and blanks dropped', () => {
@@ -46,6 +62,11 @@ test('demo and source links must be complete HTTPS addresses without credentials
   assert.equal(schema.portfolioProjectSchema.safeParse({ ...project, demoUrl: 'javascript:alert(1)' }).success, false);
   assert.equal(schema.portfolioProjectSchema.safeParse({ ...project, repoUrl: 'http://github.com/x' }).success, false);
   assert.equal(schema.portfolioProjectSchema.safeParse({ ...project, repoUrl: '' }).success, true);
+});
+
+test('a project needs a live demo or a linked case study', () => {
+  assert.equal(schema.portfolioProjectSchema.safeParse({ ...project, demoUrl: '', caseStudySlug: '' }).success, false);
+  assert.equal(schema.portfolioProjectSchema.safeParse({ ...project, demoUrl: '', caseStudySlug: 'clinchdesk' }).success, true);
 });
 
 test('a screenshot needs alt text, and accepts managed images or HTTPS URLs only', () => {
@@ -63,6 +84,7 @@ test('the portfolio page copy has defaults that validate', () => {
   const pages = load('src/lib/page-content-schema.ts', { '@/data/page-defaults.json': defaults });
   const content = pages.getPageDefaults('portfolio');
   assert.equal(content.demoCta, 'Open live demo');
+  assert.equal(content.caseStudyCta, 'Read case study');
   assert.equal(pages.pagePath('portfolio'), '/portfolio');
   assert.ok(pages.managedPageNames.portfolio);
 });

@@ -27,7 +27,7 @@ const Footer = ({ settings, description, services }: {
     ...defaultServiceHrefs,
     aboutUrl: '/about',
     processUrl: '/process',
-    caseStudiesUrl: '/case-studies',
+    caseStudiesUrl: '/portfolio',
     contactUrl: '/contact',
     privacyUrl: '/privacy',
     termsUrl: '/terms',
@@ -92,7 +92,7 @@ const Footer = ({ settings, description, services }: {
             <ul className="space-y-4 text-slate-muted text-sm">
               <li><Link href={footerSettings.aboutUrl} className="hover:text-white transition-colors">About</Link></li>
               <li><Link href={footerSettings.processUrl} className="hover:text-white transition-colors">How I Work</Link></li>
-              <li><Link href={footerSettings.caseStudiesUrl} className="hover:text-white transition-colors">Case Studies</Link></li>
+              <li><Link href={footerSettings.caseStudiesUrl} className="hover:text-white transition-colors">Portfolio</Link></li>
               <li><Link href="/engagements" className="hover:text-white transition-colors">Engagements & Pricing</Link></li>
               <li><Link href={footerSettings.contactUrl} className="hover:text-white transition-colors">Contact</Link></li>
             </ul>

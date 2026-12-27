@@ -12,7 +12,7 @@ export const footerSettingDefaults = {
   aiArchitectureUrl: "/services/software-architecture",
   aboutUrl: "/about",
   processUrl: "/process",
-  caseStudiesUrl: "/case-studies",
+  caseStudiesUrl: "/portfolio",
   contactUrl: "/contact",
   privacyUrl: "/privacy",
   termsUrl: "/terms",
@@ -39,7 +39,6 @@ export type ManagedTestimonial = { id: string; quote: string; name: string; role
 export const navigationDefaults: NavigationItem[] = [
   { label: "Services", href: "/services" },
   { label: "Portfolio", href: "/portfolio" },
-  { label: "Case Studies", href: "/case-studies" },
   { label: "About", href: "/about" },
   { label: "Engagements & Pricing", href: "/engagements" },
   { label: "Blog", href: "/blog" },
@@ -95,6 +94,8 @@ export async function getFooterSettings(): Promise<FooterSettings> {
       const key = record.key.replace(/^footer\./, "") as keyof typeof footerSettingDefaults;
       if (key in defaults && typeof record.value === "string") defaults[key] = record.value;
     }
+    // Case studies moved onto the Portfolio page; skip the redirect for links saved before that.
+    if (defaults.caseStudiesUrl === "/case-studies") defaults.caseStudiesUrl = "/portfolio";
   } catch {
     return defaults;
   }
@@ -134,7 +135,9 @@ export async function getContactBudgetOptions(): Promise<ContactBudgetOption[]> 
 export async function getNavigationItems(): Promise<NavigationItem[]> {
   const value = await readJsonSetting<unknown>("navigation.items", navigationDefaults);
   if (!Array.isArray(value)) return navigationDefaults;
-  const items = value.filter((item): item is NavigationItem => Boolean(item && typeof item === "object" && typeof (item as NavigationItem).label === "string" && typeof (item as NavigationItem).href === "string" && (item as NavigationItem).label.trim() && (item as NavigationItem).href.trim())).map((item) => ({ label: item.label.trim(), href: item.href.trim() }));
+  const saved = value.filter((item): item is NavigationItem => Boolean(item && typeof item === "object" && typeof (item as NavigationItem).label === "string" && typeof (item as NavigationItem).href === "string" && (item as NavigationItem).label.trim() && (item as NavigationItem).href.trim())).map((item) => ({ label: item.label.trim(), href: item.href.trim() }));
+  // Case studies moved onto the Portfolio page: a saved Case Studies link becomes one Portfolio link.
+  const items = saved.map((item) => item.href === "/case-studies" ? { label: "Portfolio", href: "/portfolio" } : item).filter((item, index, all) => item.href !== "/portfolio" || all.findIndex((other) => other.href === "/portfolio") === index);
   const canonical = items.filter((item) => !["/pricing", "/engagements"].includes(item.href));
   const pricingIndex = items.findIndex((item) => ["/pricing", "/engagements"].includes(item.href));
   canonical.splice(pricingIndex < 0 ? Math.min(2, canonical.length) : pricingIndex, 0, { label: "Engagements & Pricing", href: "/engagements" });

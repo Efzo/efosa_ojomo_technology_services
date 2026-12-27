@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
       { source: "/services/introductory-discovery-call", destination: "/book", permanent: true },
       ...Object.entries(serviceAliases).map(([slug, current]) => ({ source: `/services/${slug}`, destination: `/services/${current}`, permanent: true })),
       ...Object.entries(landingPages).map(([slug, page]) => ({ source: `/consulting/${slug}`, destination: `/services/${serviceAliases[page.service] ?? page.service}`, permanent: true })),
+      // Case studies now share the Portfolio page. Detail pages stay at /case-studies/[slug].
+      { source: "/case-studies", destination: "/portfolio", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/blog.html", destination: "/blog", permanent: true },
       { source: "/thank-you.html", destination: "/contact?submitted=1", permanent: true },

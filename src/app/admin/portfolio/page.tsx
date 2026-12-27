@@ -11,7 +11,7 @@ export default async function PortfolioAdminPage() {
   return (
     <AdminModule
       title="Portfolio & Live Demos"
-      description="Add, edit, reorder, and remove the projects clients and recruiters can open as live demos on the public Portfolio page."
+      description="Add, edit, reorder, and remove the projects on your public Portfolio page. Each one can have a live demo, a case study, or both."
       status={`${projects.filter((item) => item.isPublished).length} published`}
     >
       <PortfolioEditor projects={sorted} caseStudies={studies.map(({ slug, title }) => ({ slug, title }))} />
