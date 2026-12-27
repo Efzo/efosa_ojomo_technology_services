@@ -27,6 +27,8 @@ Click **Save portfolio** to apply all changes at once. Removing a project takes 
 
 ## Storage and setup
 
+Uploaded screenshots are private files. The public image address (`/api/media/<id>`) serves one only while a saved, visible project uses it; the admin editor previews it through the signed-in admin route. If a screenshot fails to load on the public page, its block is hidden.
+
 Projects are saved as one JSON list in the existing `SiteSetting` table under the key `portfolio.projects`, the same way testimonials are stored. No new table, migration, or environment variable is needed. Screenshot uploads use the existing Vercel Blob setup (`BLOB_READ_WRITE_TOKEN`).
 
 Until the first save, the page shows the two starter projects defined in `src/lib/portfolio.ts` (Citewise and Forma). Once saved, the stored list is used, even if it is empty.
