@@ -7,7 +7,7 @@ import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import type { NavigationItem } from "@/lib/site-settings";
 const defaultItems: NavigationItem[] = [
-  { label: "Services", href: "/services" }, { label: "Portfolio", href: "/case-studies" },
+  { label: "Services", href: "/services" }, { label: "Portfolio", href: "/portfolio" },
   { label: "Engagements & Pricing", href: "/engagements" }, { label: "About", href: "/about" },
   { label: "Insights", href: "/blog" }, { label: "Videos", href: "/videos" }, { label: "Contact", href: "/contact" },
 ];

@@ -11,6 +11,7 @@ const pageGuide = [
   { name: "About", url: "/about", editor: "/admin/pages/about", action: "Edit About", scope: "Biography, expertise, experience, certifications, profile image, and SEO", state: "Editable" },
   { name: "Services", url: "/services", copyEditor: "/admin/pages/services", editor: "/admin/services", action: "Service Pages", scope: "Individual service descriptions, deliverables, and SEO", state: "Editable services" },
   { name: "Engagements & Pricing", url: "/engagements", copyEditor: "/admin/pages/engagements", editor: "/admin/packages", action: "Engagements & Pricing", scope: "Prices, visibility, audience, deliverables, and conversion buttons", state: "Editable offers" },
+  { name: "Portfolio", url: "/portfolio", copyEditor: "/admin/pages/portfolio", editor: "/admin/portfolio", action: "Portfolio & Live Demos", scope: "Live demo projects, links, tags, screenshots, order, and visibility", state: "Editable projects" },
   { name: "Case Studies", url: "/case-studies", copyEditor: "/admin/pages/case-studies", editor: "/admin/case-studies", action: "Project Case Studies", scope: "Project stories, features, and screenshots", state: "Editable projects" },
   { name: "Blog", url: "/blog", copyEditor: "/admin/pages/blog", editor: "/admin/blog", action: "Blog Articles", scope: "Articles, categories, and publication status", state: "Editable articles" },
   { name: "Videos", url: "/videos", copyEditor: "/admin/pages/videos", editor: "/admin/videos", action: "Videos", scope: "Video entries and their publication status", state: "Editable videos" },

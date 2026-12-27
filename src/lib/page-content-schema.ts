@@ -44,6 +44,7 @@ export const pageSchemas = {
   engagements: z.object({ ...listing, emptyText: text, cta, eyebrow: short.default(defaults.engagements.eyebrow), priceNotice: text.default(defaults.engagements.priceNotice), scopeTitle: short.default(defaults.engagements.scopeTitle), scopeItems: z.array(text).max(20).default(defaults.engagements.scopeItems) }),
   pricing: z.object({ ...listing, notice: text, featuresTitle: short, addOnsTitle: short, consultationText: short, consultationUrl: pageLink, cta }),
   "case-studies": z.object({ ...listing, itemCta: short, emptyText: text }),
+  portfolio: z.object({ ...listing, demoCta: short, repoCta: short, caseStudyCta: short, emptyText: text }),
   blog: z.object({ ...listing, eyebrow: short }),
   videos: z.object({ ...listing, emptyTitle: short, emptyText: text }),
   privacy: legal,
@@ -59,5 +60,5 @@ export function parsePageContent<K extends ManagedPageSlug>(slug: K, value: unkn
   if (slug === "engagements" && input && typeof input === "object" && "title" in input && input.title === "How to Engage") input.title = "Engagements & Pricing";
   return pageSchemas[slug].safeParse(input);
 }
-export const managedPageNames: Record<ManagedPageSlug, string> = { "for-businesses": "For Business Owners", "for-founders": "For Founders & Product Teams", "for-enterprises": "For Enterprises & Technology Teams", about: "About", process: "How I Work", book: "Booking Page", contact: "Contact Page", services: "Services Page Intro", engagements: "Engagements & Pricing Page Intro", pricing: "Pricing Page Intro", "case-studies": "Case Studies Page Intro", blog: "Blog Page Intro", videos: "Videos Page Intro", privacy: "Privacy Policy", terms: "Terms of Service" };
+export const managedPageNames: Record<ManagedPageSlug, string> = { "for-businesses": "For Business Owners", "for-founders": "For Founders & Product Teams", "for-enterprises": "For Enterprises & Technology Teams", about: "About", process: "How I Work", book: "Booking Page", contact: "Contact Page", services: "Services Page Intro", engagements: "Engagements & Pricing Page Intro", pricing: "Pricing Page Intro", "case-studies": "Case Studies Page Intro", portfolio: "Portfolio Page Intro", blog: "Blog Page Intro", videos: "Videos Page Intro", privacy: "Privacy Policy", terms: "Terms of Service" };
 export const pagePath = (slug: ManagedPageSlug) => `/${slug}`;

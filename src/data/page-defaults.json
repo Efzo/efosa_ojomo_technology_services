@@ -501,5 +501,13 @@
       "secondaryText": "Send an Inquiry",
       "secondaryUrl": "/contact"
     }
+  },
+  "portfolio": {
+    "title": "Portfolio & Live Demos",
+    "description": "Products I've designed and built end to end. Open any live demo to try it yourself, then read the case study for how it was built.",
+    "demoCta": "Open live demo",
+    "repoCta": "View source",
+    "caseStudyCta": "Read case study",
+    "emptyText": "New live demos are on the way. In the meantime, explore the case studies or book a call to see a walkthrough."
   }
 }

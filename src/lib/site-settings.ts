@@ -38,6 +38,7 @@ export type ManagedTestimonial = { id: string; quote: string; name: string; role
 
 export const navigationDefaults: NavigationItem[] = [
   { label: "Services", href: "/services" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "About", href: "/about" },
   { label: "Engagements & Pricing", href: "/engagements" },

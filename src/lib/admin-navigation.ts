@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BriefcaseBusiness, CalendarDays, FileText, FolderOpen, Home, Image, LayoutDashboard, ListTree, PanelBottom, MessageSquare, Package, Search, Settings, ShieldCheck, SlidersHorizontal, Target, Users, Video } from "lucide-react";
+import { BarChart3, BookOpen, BriefcaseBusiness, CalendarDays, FileText, FolderOpen, Home, Image, LayoutDashboard, LayoutGrid, ListTree, PanelBottom, MessageSquare, Package, Search, Settings, ShieldCheck, SlidersHorizontal, Target, Users, Video } from "lucide-react";
 
 export const adminGroups = [
   { id: "overview", name: "Start Here", description: "Find your way around and see what needs attention.", items: [
@@ -15,6 +15,7 @@ export const adminGroups = [
     { name: "Edit About", href: "/admin/pages/about", icon: FileText, description: "Edit your biography, experience, education, certifications, profile image, and About page SEO." },
     { name: "Website Pages", href: "/admin/pages", icon: ListTree, description: "Edit About, How I Work, Contact, Booking, legal pages, and page introductions." },
     { name: "Footer", href: "/admin/footer", icon: PanelBottom, description: "Edit the footer description under your name and where each footer link goes." },
+    { name: "Portfolio & Live Demos", href: "/admin/portfolio", icon: LayoutGrid, description: "Add, edit, reorder, and remove the live demo projects shown on the public Portfolio page." },
     { name: "Project Case Studies", href: "/admin/case-studies", icon: FolderOpen, description: "Edit project stories, technical details, outcomes, and screenshots." },
     { name: "Blog Articles", href: "/admin/blog", icon: BookOpen, description: "Write articles, choose categories, and publish or archive posts." },
     { name: "Videos", href: "/admin/videos", icon: Video, description: "Manage the videos shown on the public Videos page." },
