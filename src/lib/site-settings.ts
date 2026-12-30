@@ -33,6 +33,8 @@ export const contactBudgetDefaults: ContactBudgetOption[] = [
 ];
 
 export type NavigationItem = { label: string; href: string };
+export const defaultContactEmail = "hello@ojomoefosa.com";
+const offerNavigationItem: NavigationItem = { label: "Docs Assistant", href: "/docs-assistant" };
 export type SeoSettings = { title: string; description: string; ogImage: string };
 export type ManagedTestimonial = { id: string; quote: string; name: string; role: string; company: string; isPublished: boolean };
 
@@ -141,6 +143,8 @@ export async function getNavigationItems(): Promise<NavigationItem[]> {
   const canonical = items.filter((item) => !["/pricing", "/engagements"].includes(item.href));
   const pricingIndex = items.findIndex((item) => ["/pricing", "/engagements"].includes(item.href));
   canonical.splice(pricingIndex < 0 ? Math.min(2, canonical.length) : pricingIndex, 0, { label: "Engagements & Pricing", href: "/engagements" });
+  // The starter offer always has a menu link, first, unless one was saved.
+  if (!canonical.some((item) => item.href === offerNavigationItem.href)) canonical.unshift(offerNavigationItem);
   return canonical;
 }
 
