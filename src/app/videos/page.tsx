@@ -19,7 +19,7 @@ export default async function VideosPage() {
         <div className="page-intro">
           <h1 className="text-4xl font-bold mb-4">{content.emptyTitle}</h1>
           <p className="text-slate-muted">{content.emptyText}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/services" className="editorial-link">Explore Services</Link><Link href="/book" className="btn-primary">Book a Discovery Call</Link></div>
+          <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/docs-assistant" className="editorial-link">See the offer</Link><Link href="/book" className="btn-primary">Book a 20-minute call</Link></div>
         </div>
         </div>
       </main>

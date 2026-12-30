@@ -23,7 +23,7 @@ export default function BlogIndex({ posts }: { posts: BlogPost[] }) {
     <div className="empty-editorial">
       <h2 className="mb-4 text-2xl font-semibold">Practical technology insights are on the way.</h2>
       <p className="max-w-2xl text-slate-muted">Explore our services and case studies, or discuss how technology could support your business.</p>
-      <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/services" className="editorial-link">Explore Services</Link><Link href="/book" className="btn-primary">Book a Discovery Call</Link></div>
+      <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/docs-assistant" className="editorial-link">See the offer</Link><Link href="/book" className="btn-primary">Book a 20-minute call</Link></div>
     </div>
   );
 

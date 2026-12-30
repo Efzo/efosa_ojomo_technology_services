@@ -84,7 +84,7 @@ test('About edits flow through save, publish, public rendering, and private draf
   assert.ok(html.includes('Test institution'));
   assert.ok(html.includes('2020–2022'));
   assert.ok(html.includes('<ol'));
-  assert.ok(html.includes('Book a Discovery Call'));
+  assert.ok(html.includes(defaults.about.cta.primaryText));
   assert.ok(html.includes('href="/book"'));
   const draft = await h.save('about', { ...about, headline: 'PrivateDraft', bio: ['Private draft biography.'], education: [] }, 1, { metaTitle: 'Private SEO' });
   assert.equal(draft.success, true);

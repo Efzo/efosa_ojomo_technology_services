@@ -14,12 +14,12 @@ test('the repo content file is valid', () => {
 });
 
 test('homepage sync merges listed fields, shows new sections in order and hides retired ones', () => {
-  const stored = { ...structuredClone(home), sections: ['hero', 'audiences', 'faq', 'finalCta'], hero: { ...home.hero, title: 'Old', eyebrow: 'Keep me' }, featured: { ...home.featured, slug: 'clinchdesk', category: 'Old' }, faq: { title: 'Old FAQ', items: [{ q: 'Old?', a: 'Old.' }] }, insights: { title: 'Keep this title' } };
+  const stored = { ...structuredClone(home), sections: ['hero', 'audiences', 'faq', 'finalCta'], hero: { ...home.hero, title: 'Old', portraitCaption: 'Keep me' }, featured: { ...home.featured, slug: 'clinchdesk', category: 'Old' }, faq: { title: 'Old FAQ', items: [{ q: 'Old?', a: 'Old.' }] }, insights: { title: 'Keep this title' } };
   delete stored.demo;
   delete stored.useCases;
   const merged = mergeHomepage(stored, content.homepage);
   assert.equal(merged.hero.title, content.homepage.hero.title);
-  assert.equal(merged.hero.eyebrow, 'Keep me');
+  assert.equal(merged.hero.portraitCaption, 'Keep me');
   assert.equal(merged.featured.slug, 'clinchdesk');
   assert.equal(merged.featured.category, content.homepage.featured.category);
   assert.deepEqual(merged.faq, content.homepage.faq);

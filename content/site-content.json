@@ -6,7 +6,8 @@
       "primaryCta": "Book a 20-minute call",
       "primaryHref": "/book",
       "secondaryCta": "Try a live demo",
-      "secondaryHref": "/#live-demo"
+      "secondaryHref": "/#live-demo",
+      "eyebrow": "Private AI assistants for company knowledge"
     },
     "demo": {
       "eyebrow": "Live demo",
