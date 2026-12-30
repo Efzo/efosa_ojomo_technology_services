@@ -18,6 +18,7 @@ import Differentiator from '@/components/home/Differentiator';
 import FAQ from '@/components/home/FAQ';
 import FinalCTA from '@/components/home/FinalCTA';
 import LiveDemo from '@/components/home/LiveDemo';
+import UseCases from '@/components/home/UseCases';
 import { getHomePageContent } from '@/lib/homepage';
 import { getPublicBlogPosts } from '@/lib/content';
 import { getCaseStudies } from '@/lib/case-studies';
@@ -41,6 +42,7 @@ export default async function HomePage() {
   const sections = {
     hero: <><Hero content={content.hero} portrait={portrait} image={images.home} /><Trust logos={logos} label={content.hero.logosLabel} /></>,
     demo: <LiveDemo content={content.demo} />,
+    useCases: <UseCases content={content.useCases} />,
     audiences: <AudiencePaths content={content.audiences} images={images} />,
     pillars: <ServicePillars content={content.pillars} />,
     problems: <section className="section-shell"><div className="section-inner grid gap-8 lg:grid-cols-[.7fr_1fr]"><h2 className="section-title">{content.problems.title}</h2><ol className="problem-list">{content.problems.items.map((item) => <li className="problem-item" key={item}><p className="text-slate-muted">{item}</p></li>)}</ol></div></section>,
@@ -60,5 +62,5 @@ export async function generateMetadata() {
   const record = isSiteSettingsDatabaseReady() ? await publicRead("homepage-seo", () => prisma.siteSetting.findUnique({ where: { key: "homepage.seo" } })).catch(() => null) : null;
   const draft = isSiteSettingsDatabaseReady() && await canPreviewPages() ? await prisma.page.findUnique({ where: { slug: "home" } }).catch(() => null) : null;
   const seo = draft ? { title: draft.metaTitle ?? undefined, description: draft.metaDescription ?? undefined } : record?.value as { title?: string; description?: string } | undefined;
-  return pageMetadata(seo?.title || "Efosa Ojomo — Technical Product Manager & AI Engineer", seo?.description || content.hero.subheadline, "/");
+  return pageMetadata(seo?.title || "Efosa Ojomo: Private AI assistants for company knowledge", seo?.description || content.hero.subheadline, "/");
 }

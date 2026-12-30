@@ -30,7 +30,7 @@ export default async function PortfolioPage() {
         {work.length === 0 ? (
           <div className="empty-editorial">
             <p className="text-slate-muted">{content.emptyText}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/services" className="editorial-link">Explore Services</Link><Link href="/book" className="btn-primary">Book a Discovery Call</Link></div>
+            <div className="mt-6 flex flex-wrap items-center gap-4"><Link href="/docs-assistant" className="editorial-link">See the offer</Link><Link href="/book" className="btn-primary">Book a 20-minute call</Link></div>
           </div>
         ) : (
           <div className="editorial-list">

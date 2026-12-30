@@ -1,41 +1,40 @@
 {
   "about": {
-    "headline": "About Efosa Ojomo Technology Services",
+    "headline": "About Efosa Ojomo",
     "bio": [
-      "I'm Efosa Ojomo, a technology professional, software engineer, and technical product leader with experience across enterprise software, cloud platforms, product development, and AI-driven solutions.",
-      "Throughout my career, I've worked across complex technology environments, including Microsoft-related enterprise platforms, helping bridge the gap between business objectives, customer needs, and technical execution.",
-      "My background spans software architecture, enterprise SaaS, cloud technologies, AI integration, systems engineering, and technical product management.",
-      "I founded Efosa Ojomo Technology Services to bring practical technology expertise and structured product delivery to businesses that need reliable solutions without the complexity of managing large technical teams.",
-      "Whether you're a small-business owner who needs a professional digital presence, a founder bringing a new product to market, or an established organization improving its technology operations, my goal is the same: understand your business, identify what matters, and deliver solutions that create lasting value.",
-      "I believe the best technology partnerships are built on clarity, accountability, honest advice, and measurable outcomes."
+      "I'm Efosa Ojomo, an AI engineer and technical product manager based in Austin, Texas, with more than 8 years across software engineering, cloud, product management and AI.",
+      "I've worked on enterprise platforms at Microsoft, as a technical program manager for Azure through LTIMindtree, and at Amazon.",
+      "I co-founded MyClinchDesk and led its engineering as CTO, building a multi-tenant customer support platform with AI-assisted ticketing.",
+      "I built Citewise, a public assistant that answers questions from official documentation and links every answer to its source. It's the same approach I use for client assistants.",
+      "You work with me directly, from the first call to handover."
     ],
     "expertise": [
-      "Websites & Custom Software",
-      "Customer Support Systems",
-      "Business Automation & AI",
-      "Technical Product Management",
-      "Software Architecture & Technical Advisory"
+      "Private AI assistants over company documents",
+      "Connecting SharePoint, Google Drive, Confluence and help centres",
+      "Cited answers and accuracy testing",
+      "Customer support systems",
+      "Technical product management"
     ],
     "pedigree": [
       {
-        "title": "We Start With Your Problem, Not a Technology Pitch.",
-        "desc": "Before recommending any solution, we take time to understand what you're trying to accomplish. Sometimes that means building something new. Other times, it means improving what you already have."
+        "title": "Proof you can try first.",
+        "desc": "Citewise is live. You can see how a cited assistant behaves before we talk."
       },
       {
-        "title": "Technical Expertise Meets Business Understanding.",
-        "desc": "We combine engineering knowledge with product and business thinking. Our recommendations consider usability, costs, implementation effort, security, and long-term value."
+        "title": "Answers you can check.",
+        "desc": "Every answer links to its source, and the assistant is tested against your real questions before launch."
       },
       {
-        "title": "Solutions Built Around Your Needs.",
-        "desc": "Your business is unique. We don't believe every problem requires expensive software, complex architecture, or the latest AI tool. We recommend solutions that fit your goals and resources."
+        "title": "Your data stays yours.",
+        "desc": "Each assistant runs in its own private setup, only reads what you approve, and your documents are never used to train AI models."
       },
       {
-        "title": "Clear Communication. No Unnecessary Complexity.",
-        "desc": "You deserve to understand what you're paying for, what's being built, when to expect delivery, and how success will be evaluated."
+        "title": "Fixed scope, fixed price.",
+        "desc": "You know what you get, when, and what it costs before any work starts."
       },
       {
-        "title": "A Partner Beyond the Launch.",
-        "desc": "Technology doesn't stop evolving after deployment. Where ongoing services are needed, we can help maintain, improve, and adapt your solutions as your business grows."
+        "title": "Support after launch.",
+        "desc": "Optional monthly care keeps it accurate as your documents change."
       }
     ],
     "certs": [
@@ -48,8 +47,8 @@
         "status": "Certified"
       }
     ],
-    "expertiseHeading": "Core Expertise",
-    "pedigreeHeading": "Why Work With Us?",
+    "expertiseHeading": "What I do",
+    "pedigreeHeading": "Why work with me",
     "certsHeading": "Certifications",
     "educationHeading": "Education",
     "education": [
@@ -77,108 +76,103 @@
     "aboutImageUrl": "/photos/IMG_1180.jpg",
     "aboutImageAlt": "Full-length portrait of Efosa Ojomo in a navy suit",
     "cta": {
-      "title": "Let's Build Something That Works for Your Business.",
-      "description": "You don't have to figure out every technical detail on your own.\n\nWhether you're launching a business, improving operations, exploring AI, building custom software, or bringing a digital product to life, we're here to help you make informed decisions and move from ideas to execution.\n\nYou bring the vision and business knowledge. We bring the technical expertise, structured approach, and commitment to delivering practical solutions.\n\nLet's discuss what you're trying to achieve.",
-      "primaryText": "Book a Discovery Call",
+      "title": "Let's see what your documents can answer",
+      "description": "Book a 20-minute call. Bring one question your team keeps asking, and you'll leave with a clear yes or no on fit and a rough plan.",
+      "primaryText": "Book a 20-minute call",
       "primaryUrl": "/book",
-      "secondaryText": "Explore Our Services",
-      "secondaryUrl": "/services"
+      "secondaryText": "See the offer",
+      "secondaryUrl": "/docs-assistant"
     },
-    "tagline": "Your Vision. Our Expertise. Technology That Works for You.",
-    "introductionHeading": "We Help Businesses Turn Challenges Into Opportunities.",
+    "tagline": "I turn scattered company knowledge into a private AI assistant your team can ask.",
+    "introductionHeading": "Your team's answers are already written down. They're just hard to find.",
     "introduction": [
-      "Every business has an idea worth exploring, a process worth improving, or a problem technology could solve.",
-      "But turning those opportunities into results isn't always easy. You may need a professional website, software tailored to your operations, a way to automate repetitive tasks, or experienced technical leadership to bring a product idea to life.",
-      "That's where we come in.",
-      "At Efosa Ojomo Technology Services, we help small businesses, startups, and growing organizations plan, build, improve, and manage technology that makes their work easier and their businesses stronger.",
-      "From your first idea to implementation and ongoing support, we bring together software engineering, product management, AI solutions, and technology advisory to help you move forward with confidence."
+      "Most companies already have the answers their teams need. They're spread across SharePoint, Word files, wikis, help centres and shared drives, so people ask a colleague or give up.",
+      "I connect those sources into one private AI assistant. Anyone on your team can ask a question in plain language and get an answer with a link to the document it came from. When the documents don't cover it, the assistant says so instead of guessing.",
+      "I work with SaaS support teams, law firms, and engineering and operations teams, on a fixed scope and a fixed price."
     ],
-    "promise": "You focus on running your business. We help make your technology work for it.",
+    "promise": "You keep your documents where they are. Your team gets the answers.",
     "founderHeading": "Meet the Founder",
     "founderName": "Efosa Ojomo",
-    "founderRole": "Technology & Product Consultant | Software Engineering | AI Solutions | Technical Product Leadership",
+    "founderRole": "AI Engineer & Technical Product Manager",
     "founderPrinciple": "Technology should solve real problems, not create more of them.",
     "audiences": {
-      "heading": "Who We Help",
+      "heading": "Who I help",
       "cards": [
         {
-          "title": "Small Businesses — Run Smarter. Grow Stronger.",
+          "title": "SaaS support teams",
           "body": [
-            "You shouldn't need an entire IT department to benefit from modern technology.",
-            "We help small businesses establish their online presence, improve customer experiences, automate time-consuming tasks, and implement software that supports everyday operations.",
-            "Whether you need your first website, an improved booking process, customer support tools, or help managing existing technology, we provide practical solutions designed around your needs and budget."
+            "Your team answers the same questions every week, and the answers are already in your docs and help centre.",
+            "An assistant gives customers and agents a cited answer in seconds, and sends anything it can't back up to a person."
           ]
         },
         {
-          "title": "Startups & Entrepreneurs — From Idea to Execution.",
+          "title": "Law firms",
           "body": [
-            "Have an idea but need help turning it into a real product?",
-            "We work with founders to clarify their vision, validate requirements, define a product roadmap, build minimum viable products (MVPs), and guide development from concept through launch.",
-            "Our approach combines product thinking with engineering execution so you can prioritize the right features, reduce unnecessary development costs, and build with a clear purpose."
+            "Precedents, policies and past matters are spread across folders and systems.",
+            "An assistant helps your team find what was agreed and where it's written, with a link to the document, in a private setup that only reads what you approve."
           ]
         },
         {
-          "title": "Growing Companies & Enterprises — Expertise When You Need It.",
+          "title": "Engineering and operations teams",
           "body": [
-            "As businesses grow, their technology needs become more complex.",
-            "We provide software architecture, technical product management, AI integration, systems modernization, and strategic technology advisory to help organizations improve delivery, streamline operations, and scale their systems.",
-            "Whether you need project-based expertise or ongoing technical leadership, we help bridge the gap between strategy and execution."
+            "Runbooks, design docs and procedures live in Confluence, SharePoint and shared drives.",
+            "An assistant gives engineers and operators the right procedure fast, with the source attached."
           ]
         }
       ]
     },
     "capabilities": {
-      "heading": "What We Do",
+      "heading": "What you get",
       "cards": [
         {
-          "title": "Websites & Custom Software",
-          "description": "Build professional websites, business applications, and software solutions tailored to how your organization operates."
+          "title": "Your sources connected",
+          "description": "Up to two sources in the first build, such as SharePoint, Word and PDF files, Google Drive, Confluence or a help centre."
         },
         {
-          "title": "Business Automation & AI Solutions",
-          "description": "Reduce repetitive manual work, improve workflows, and explore responsible ways to integrate AI into business operations."
+          "title": "Answers with sources",
+          "description": "Every answer links to the document it came from, and questions it can't back up go to a person."
         },
         {
-          "title": "Customer Support Systems",
-          "description": "Implement and improve customer service workflows, support platforms, ticketing systems, and knowledge management solutions."
+          "title": "Tested before launch",
+          "description": "A 50-question test set built from your real questions, with a measured pass rate."
         },
         {
-          "title": "Product & Technology Management",
-          "description": "Turn business ideas into clear requirements, actionable roadmaps, coordinated development efforts, and measurable product outcomes."
+          "title": "One place to ask",
+          "description": "A private web app, a website widget or Slack."
         },
         {
-          "title": "Technology Architecture & Advisory",
-          "description": "Make informed technology decisions, evaluate existing systems, plan improvements, and design solutions for long-term maintainability."
+          "title": "Handover",
+          "description": "Documentation and a training call so your team can run it."
         },
         {
-          "title": "Ongoing Technology Support",
-          "description": "Keep your websites, applications, and digital operations maintained, improved, and aligned with your changing business needs through agreed support engagements."
+          "title": "Optional monthly care",
+          "description": "Re-testing and updates as your documents change."
         }
       ]
     },
     "approach": {
-      "heading": "Our Approach",
-      "tagline": "Discover. Plan. Build. Improve.",
+      "heading": "How it works",
+      "tagline": "Connect. Build. Test. Launch.",
       "steps": [
         {
           "step": "01",
-          "title": "Understand",
-          "description": "We start by listening. We learn about your business, the challenges you face, and what a successful outcome looks like."
+          "title": "Agree the questions and sources",
+          "description": "In week 1 we pick the questions that matter most and connect the sources you approve."
         },
         {
           "step": "02",
-          "title": "Recommend",
-          "description": "We evaluate the available options and propose a practical solution with a defined scope, expected deliverables, timeline, and budget."
+          "title": "Build",
+          "description": "I build the assistant on your documents in its own private setup."
         },
         {
           "step": "03",
-          "title": "Deliver",
-          "description": "We translate the agreed plan into action, keeping communication transparent and decisions aligned with your goals."
+          "title": "Test",
+          "description": "I run it against 50 of your real questions and fix what it gets wrong."
         },
         {
           "step": "04",
-          "title": "Support & Improve",
-          "description": "After delivery, we help you evaluate results and identify improvements. Ongoing support and maintenance can be arranged based on your needs."
+          "title": "Launch and hand over",
+          "description": "In week 3 it goes live on your chosen channel, and your team gets documentation and a training call."
         }
       ]
     },
@@ -191,7 +185,7 @@
         "This combination of technical and product expertise informs how we approach every engagement: understand the problem, evaluate the trade-offs, build responsibly, and focus on outcomes."
       ]
     },
-    "signature": "Efosa Ojomo Technology Services — Practical Technology. Real Business Value."
+    "signature": "Efosa Ojomo: your company's knowledge, answered in one question."
   },
   "process": {
     "title": "How I Work",
@@ -233,41 +227,41 @@
     }
   },
   "book": {
-    "title": "Book a Discovery Call",
-    "description": "Discuss your website, product idea, customer support systems, or business workflows. We will identify a useful starting point and whether project delivery or ongoing management fits.",
+    "title": "Book a 20-minute call",
+    "description": "Tell me where your company's knowledge lives and which questions keep coming up. You'll leave with a clear yes or no on fit and a rough plan, even if we don't work together.",
     "bookingUrl": "",
-    "calendarText": "Open Booking Calendar",
+    "calendarText": "Pick a time",
     "unavailableTitle": "Scheduling is being connected.",
     "unavailableDescription": "Send a project inquiry to arrange a consultation and discuss your goals.",
     "fallbackText": "Request a Proposal Instead",
     "fallbackUrl": "/contact",
     "cards": [
       {
-        "title": "No Commitment",
-        "description": "The discovery call is a zero-pressure exploration of your needs."
+        "title": "Free, 20 minutes",
+        "description": "No preparation needed and no sales pressure."
       },
       {
-        "title": "Strategic Focus",
-        "description": "We focus on outcomes, not features, during our initial call."
+        "title": "Bring one real question",
+        "description": "The question your team keeps asking. We'll talk through how an assistant would answer it."
       },
       {
-        "title": "Expert Guidance",
-        "description": "We will discuss your goals, constraints, and practical next steps."
+        "title": "Leave with a plan",
+        "description": "Which sources to connect first, the timeline, and the fixed price."
       }
     ]
   },
   "contact": {
-    "title": "Start a Conversation",
-    "description": "Tell us about the website, product, support system, or repetitive task you need help with. We will discuss a practical starting point and the support you need after launch.",
+    "title": "Tell me about your knowledge problem",
+    "description": "Where does your team's knowledge live today, and what do people keep asking? I'll reply with whether a private AI assistant fits and what a 3-week build would look like. You can also email hello@ojomoefosa.com.",
     "submitText": "Send Your Inquiry",
     "successTitle": "Inquiry Received",
     "returnText": "Return Home",
     "returnUrl": "/",
     "callTitle": "Prefer a call?",
-    "callDescription": "If you'd prefer to skip the form and speak directly, you can book a slot in my calendar.",
-    "callText": "Book a Discovery Call",
+    "callDescription": "Skip the form and book a free 20-minute call instead.",
+    "callText": "Book a 20-minute call",
     "callUrl": "/book",
-    "note": "Share what you want to build or improve, what you use today, and whether you need a project or ongoing support."
+    "note": "Share where your documents live (for example SharePoint, Google Drive or a help centre), roughly how many there are, and the questions people ask most."
   },
   "services": {
     "title": "Product & Technology Consulting",
@@ -504,7 +498,7 @@
   },
   "portfolio": {
     "title": "Portfolio",
-    "description": "Products I've designed and built end to end. Try the live demos, and read the case studies for the problem, architecture, and outcomes behind each one.",
+    "description": "Working products I've designed and built end to end. Try Citewise to see how a cited assistant answers questions, and read the case studies for the problem and architecture behind each one.",
     "demoCta": "Open live demo",
     "repoCta": "View source",
     "caseStudyCta": "Read case study",

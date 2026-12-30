@@ -6,6 +6,7 @@ const serviceSlugs = z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max
 export const homeSchema = z.object({
   hero: z.object({ title: text, subheadline: text, primaryCta: text, primaryHref: path, secondaryCta: text, secondaryHref: path.default("/services"), contactCta: text.default("Contact"), contactHref: path.default("/contact"), eyebrow: text.default(defaults.hero.eyebrow), portraitCaption: text.default(defaults.hero.portraitCaption), logosLabel: z.string().trim().max(200).default(defaults.hero.logosLabel) }),
   demo: z.object({ eyebrow: text, title: text, text, demoCta: text, demoUrl: z.string().trim().url().refine((url) => url.startsWith("https://"), "Use an https link."), offerCta: text, offerHref: path }).default(defaults.demo),
+  useCases: z.object({ eyebrow: text, title: text, cards: z.array(z.object({ title: text, question: text })).min(1).max(6), sourcesTitle: text, sources: z.array(text).max(12), privacyTitle: text, privacyText: text }).default(defaults.useCases),
   pillars: z.object({ title: text, subheadline: text, serviceSlugs: serviceSlugs.optional() }),
   audiences: z.object({ title: text, subheadline: text, items: z.array(z.object({ title: text, description: text, cta: text, href: path })).max(6) }).default(defaults.audiences),
   problems: z.object({ title: text, items: z.array(text).max(12) }),
@@ -16,7 +17,7 @@ export const homeSchema = z.object({
   insights: z.object({ title: text }),
   faq: z.object({ title: text, items: z.array(z.object({ q: text, a: text })).max(20) }),
   finalCta: z.object({ title: text, text, cta: text, href: path }),
-  sections: z.array(z.enum(["hero", "demo", "audiences", "pillars", "problems", "process", "featured", "engagements", "differentiator", "insights", "faq", "finalCta"])).max(12).refine((sections) => new Set(sections).size === sections.length && sections.includes("hero"), "Include one hero and do not repeat sections."),
+  sections: z.array(z.enum(["hero", "demo", "useCases", "audiences", "pillars", "problems", "process", "featured", "engagements", "differentiator", "insights", "faq", "finalCta"])).max(13).refine((sections) => new Set(sections).size === sections.length && sections.includes("hero"), "Include one hero and do not repeat sections."),
 });
 export type HomeContent = z.infer<typeof homeSchema>;
 export const homeDefaults: HomeContent = homeSchema.parse(defaults);

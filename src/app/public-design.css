@@ -433,3 +433,25 @@
   .public-site :is(.hero-background, .page-intro-image-background)::after { background: rgb(8 23 38 / 79%); }
 }
 .public-site .page-intro-image { max-width: none; }
+
+/* Phones: bigger tap targets, a shorter hero, and a booking bar that stays in reach. */
+@media (max-width: 767px) {
+  .public-site .editorial-link { min-height: 2.75rem; }
+  .public-site .site-footer li a { display: inline-block; padding-block: .4rem; }
+  .public-site .site-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .public-site .hero-portrait { max-width: 17rem; justify-self: center; }
+  .public-site .hero-portrait img { aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: center 25%; }
+  .public-site .hero-title, .public-site .hero-with-portrait .hero-title { overflow-wrap: anywhere; }
+  .public-site details > summary { min-height: 2.75rem; }
+}
+.public-site .mobile-booking-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: .75rem var(--site-gutter) calc(.75rem + env(safe-area-inset-bottom));
+  background: var(--canvas);
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -6px 18px rgb(8 23 38 / 8%);
+}
+.public-site .mobile-booking-bar .btn-primary { display: flex; min-height: 3rem; }

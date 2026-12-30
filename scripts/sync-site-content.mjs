@@ -2,7 +2,7 @@
 // build, once per change to the file. Preview builds and local builds skip it.
 // Fields the file doesn't mention keep their admin-edited values.
 import { readFileSync } from "node:fs";
-import { contentHash, mergeContact, mergeHomepage, mergeNavigation, validateSiteContent } from "./site-content-merge.mjs";
+import { contentHash, mergeContact, mergeHomepage, mergeNavigation, mergePage, mergeSeo, syncedPageSlugs, validateSiteContent } from "./site-content-merge.mjs";
 
 const SYNC_KEY = "content.sync";
 const force = process.argv.includes("--force");
@@ -37,12 +37,38 @@ async function main() {
       changed.push("published homepage");
     }
     if (draft?.content) {
-      writes.push(prisma.page.update({ where: { slug: "home" }, data: { content: mergeHomepage(draft.content, content.homepage) } }));
+      writes.push(prisma.page.update({ where: { slug: "home" }, data: { content: mergeHomepage(draft.content, content.homepage), ...(content.seo?.title ? { metaTitle: content.seo.title } : {}), ...(content.seo?.description ? { metaDescription: content.seo.description } : {}) } }));
       changed.push("homepage editor draft");
     }
     if (navigation?.value && content.navigation) {
       writes.push(prisma.siteSetting.update({ where: { key: "navigation.items" }, data: { value: mergeNavigation(navigation.value, content.navigation) } }));
       changed.push("menu links");
+    }
+    for (const [slug, patch] of Object.entries(content.pages ?? {})) {
+      if (!syncedPageSlugs.includes(slug)) continue;
+      const [snapshot, page] = await Promise.all([
+        prisma.siteSetting.findUnique({ where: { key: `page.${slug}.published` } }),
+        prisma.page.findUnique({ where: { slug } }),
+      ]);
+      const stored = snapshot?.value;
+      if (stored && typeof stored === "object" && !Array.isArray(stored) && stored.content && typeof stored.content === "object") {
+        writes.push(prisma.siteSetting.update({ where: { key: `page.${slug}.published` }, data: { value: { ...stored, content: mergePage(stored.content, patch) } } }));
+        changed.push(`${slug} page`);
+      }
+      if (page?.content && typeof page.content === "object" && !Array.isArray(page.content)) {
+        writes.push(prisma.page.update({ where: { slug }, data: { content: mergePage(page.content, patch) } }));
+        changed.push(`${slug} page draft`);
+      }
+    }
+    if (content.seo) {
+      const [site, home] = await Promise.all([
+        prisma.siteSetting.findUnique({ where: { key: "seo.settings" } }),
+        prisma.siteSetting.findUnique({ where: { key: "homepage.seo" } }),
+      ]);
+      const siteValue = mergeSeo(site?.value, content.seo);
+      writes.push(prisma.siteSetting.upsert({ where: { key: "seo.settings" }, create: { key: "seo.settings", value: siteValue }, update: { value: siteValue } }));
+      if (home) writes.push(prisma.siteSetting.update({ where: { key: "homepage.seo" }, data: { value: mergeSeo(home.value, content.seo) } }));
+      changed.push("search titles and descriptions");
     }
     if (content.contact) {
       const value = mergeContact(contact?.value, content.contact);
