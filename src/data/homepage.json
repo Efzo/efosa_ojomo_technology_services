@@ -1,7 +1,7 @@
 {
   "hero": {
-    "title": "A cited AI assistant on your docs, live in 3 weeks",
-    "subheadline": "For SaaS and dev-tool teams tired of answering the same support questions. Fixed scope, fixed price, and every answer links to its source.",
+    "title": "Your company's knowledge, answered in one question",
+    "subheadline": "I connect your scattered documents, SharePoint, wikis and support portals into one private AI assistant. Every answer links to its source. Live in 3 weeks, fixed price.",
     "primaryCta": "Book a 20-minute call",
     "primaryHref": "/book",
     "secondaryCta": "Try a live demo",
@@ -110,6 +110,7 @@
   "sections": [
     "hero",
     "demo",
+    "useCases",
     "audiences",
     "pillars",
     "problems",
@@ -148,10 +149,38 @@
   "demo": {
     "eyebrow": "Live demo",
     "title": "Try a cited AI assistant before you talk to me",
-    "text": "Citewise answers developer questions from official documentation, and every answer links to the page it came from. Your assistant works the same way on your own docs, in its own deployment.",
+    "text": "Citewise answers questions from official documentation, and every answer links to the page it came from. Your assistant works the same way on your own documents, in its own private setup.",
     "demoCta": "Open the Citewise demo",
     "demoUrl": "https://citewise-mu.vercel.app",
     "offerCta": "See the Docs Assistant Sprint",
     "offerHref": "/docs-assistant"
+  },
+  "useCases": {
+    "eyebrow": "Who it's for",
+    "title": "One question, an answer with its source",
+    "cards": [
+      {
+        "title": "SaaS support teams",
+        "question": "How do I reset single sign-on for a customer on the Enterprise plan?"
+      },
+      {
+        "title": "Law firms",
+        "question": "What notice period did we agree for termination in the Acme services agreement?"
+      },
+      {
+        "title": "Engineering and operations teams",
+        "question": "What's the rollback procedure for the billing service?"
+      }
+    ],
+    "sourcesTitle": "Works with your sources",
+    "sources": [
+      "SharePoint",
+      "Word and PDF",
+      "Google Drive",
+      "Confluence",
+      "Help centres"
+    ],
+    "privacyTitle": "Your data stays yours",
+    "privacyText": "Each assistant runs in its own private setup, separate from every other client. It only reads the sources you approve, and your documents are never used to train AI models."
   }
 }

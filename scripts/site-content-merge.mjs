@@ -20,6 +20,12 @@ export function validateSiteContent(content) {
     if (!/^https:\/\//.test(home.demo.demoUrl ?? "")) problems.push("homepage.demo.demoUrl must start with https://");
     if (!internalPath.test(home.demo.offerHref ?? "")) problems.push("homepage.demo.offerHref must be a site path");
   }
+  if (home.useCases) {
+    const { cards, sources, ...rest } = home.useCases;
+    if (!textFields(rest)) problems.push("homepage.useCases text fields must be non-empty text");
+    if (!Array.isArray(cards) || !cards.length || !cards.every((card) => textFields(card) && card.title && card.question)) problems.push("homepage.useCases.cards need a title and a question");
+    if (!Array.isArray(sources) || !sources.every((source) => typeof source === "string" && source.trim())) problems.push("homepage.useCases.sources must be a list of names");
+  }
   for (const item of content.navigation?.addFirst ?? []) if (!item?.label?.trim() || !internalPath.test(item?.href ?? "")) problems.push("navigation.addFirst items need a label and a site path");
   if (content.contact?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.contact.email)) problems.push("contact.email must be an email address");
   return problems;
@@ -30,12 +36,20 @@ export function mergeHomepage(current, patch) {
   if (!current || typeof current !== "object" || !patch) return current;
   const next = { ...current };
   if (patch.hero) next.hero = { ...current.hero, ...patch.hero };
-  if (patch.demo) next.demo = { ...patch.demo };
+  // Other sections the file lists (demo, useCases) replace the stored ones whole.
+  for (const [key, value] of Object.entries(patch)) {
+    if (key !== "hero" && key !== "showAfterHero" && value && typeof value === "object") next[key] = structuredClone(value);
+  }
+  // Each listed section goes after the one before it in the list (the first after
+  // the hero), but only if it's hidden; a section already shown keeps its place.
   const sections = Array.isArray(current.sections) ? [...current.sections] : [];
-  for (const key of [...(patch.showAfterHero ?? [])].reverse()) {
-    if (sections.includes(key)) continue;
-    const heroIndex = sections.indexOf("hero");
-    sections.splice(heroIndex < 0 ? 0 : heroIndex + 1, 0, key);
+  let anchor = "hero";
+  for (const key of patch.showAfterHero ?? []) {
+    if (!sections.includes(key)) {
+      const anchorIndex = sections.indexOf(anchor);
+      sections.splice(anchorIndex < 0 ? 0 : anchorIndex + 1, 0, key);
+    }
+    anchor = key;
   }
   next.sections = sections;
   return next;
