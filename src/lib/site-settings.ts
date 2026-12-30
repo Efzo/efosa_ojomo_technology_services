@@ -47,8 +47,8 @@ export const navigationDefaults: NavigationItem[] = [
 ];
 
 export const seoDefaults: SeoSettings = {
-  title: "Efosa Ojomo | Technical Product Management & AI Engineering",
-  description: "Technical product management, AI engineering, and solution architecture for founders, businesses, and technology teams, from product strategy to production.",
+  title: "Efosa Ojomo | Private AI assistants for company knowledge",
+  description: "I connect your company's scattered documents, SharePoint, wikis and support portals into one private AI assistant. Every answer links to its source. Live in 3 weeks, fixed price.",
   ogImage: "/logo_pack/logo.png",
 };
 

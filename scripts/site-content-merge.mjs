@@ -43,6 +43,7 @@ export function validateSiteContent(content) {
     else if (!Object.values(patch).every(filled)) problems.push(`pages.${slug} has an empty field`);
   }
   for (const item of content.navigation?.addFirst ?? []) if (!item?.label?.trim() || !internalPath.test(item?.href ?? "")) problems.push("navigation.addFirst items need a label and a site path");
+  if (content.seo && !["title", "description"].every((key) => content.seo[key] === undefined || (typeof content.seo[key] === "string" && content.seo[key].trim()))) problems.push("seo.title and seo.description must be text");
   if (content.contact?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.contact.email)) problems.push("contact.email must be an email address");
   return problems;
 }
@@ -77,6 +78,11 @@ export function mergeNavigation(current, patch) {
   if (!Array.isArray(current) || !patch?.addFirst?.length) return current;
   const missing = patch.addFirst.filter((item) => !current.some((saved) => saved?.href === item.href));
   return [...missing, ...current];
+}
+
+export function mergeSeo(current, patch) {
+  if (!patch) return current;
+  return { ...(current && typeof current === "object" && !Array.isArray(current) ? current : {}), ...patch };
 }
 
 export function mergeContact(current, patch) {

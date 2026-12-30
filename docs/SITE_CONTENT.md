@@ -11,6 +11,7 @@ What it writes:
 - **homepage.hideSections:** sections to hide. You can show one again in the admin; it stays shown until the file changes again.
 - **pages (about, book, contact, portfolio):** fields merged into the page's published content and its editor draft. Anything the file leaves out, such as the booking link, keeps its admin value.
 - **navigation.addFirst:** links added to the front of the saved menu if they're missing.
+- **seo.title / seo.description:** the site-wide search title and description (also the footer blurb) and the homepage's search title and description.
 - **contact.email:** the public contact email (footer and contact page).
 
 Preview and local builds skip the sync. To run it by hand against a database, use `npm run content:sync -- --force` with `DATABASE_URL` set.

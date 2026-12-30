@@ -62,5 +62,5 @@ export async function generateMetadata() {
   const record = isSiteSettingsDatabaseReady() ? await publicRead("homepage-seo", () => prisma.siteSetting.findUnique({ where: { key: "homepage.seo" } })).catch(() => null) : null;
   const draft = isSiteSettingsDatabaseReady() && await canPreviewPages() ? await prisma.page.findUnique({ where: { slug: "home" } }).catch(() => null) : null;
   const seo = draft ? { title: draft.metaTitle ?? undefined, description: draft.metaDescription ?? undefined } : record?.value as { title?: string; description?: string } | undefined;
-  return pageMetadata(seo?.title || "Efosa Ojomo — Technical Product Manager & AI Engineer", seo?.description || content.hero.subheadline, "/");
+  return pageMetadata(seo?.title || "Efosa Ojomo: Private AI assistants for company knowledge", seo?.description || content.hero.subheadline, "/");
 }
