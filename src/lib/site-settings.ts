@@ -37,6 +37,7 @@ export type SeoSettings = { title: string; description: string; ogImage: string 
 export type ManagedTestimonial = { id: string; quote: string; name: string; role: string; company: string; isPublished: boolean };
 
 export const navigationDefaults: NavigationItem[] = [
+  { label: "Docs Assistant", href: "/docs-assistant" },
   { label: "Services", href: "/services" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "About", href: "/about" },

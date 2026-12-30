@@ -89,3 +89,4 @@ test('published homepages without the live demo section keep working and the dem
   assert.equal(homeSchema.safeParse({ ...home, demo: { ...home.demo, demoUrl: 'http://citewise.test' } }).success, false);
   assert.equal(homeSchema.safeParse({ ...home, demo: { ...home.demo, offerHref: '//evil.test' } }).success, false);
 });
+

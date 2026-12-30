@@ -1,0 +1,28 @@
+{
+  "homepage": {
+    "hero": {
+      "title": "A cited AI assistant on your docs, live in 3 weeks",
+      "subheadline": "For SaaS and dev-tool teams tired of answering the same support questions. Fixed scope, fixed price, and every answer links to its source.",
+      "primaryCta": "Book a 20-minute call",
+      "primaryHref": "/book",
+      "secondaryCta": "Try a live demo",
+      "secondaryHref": "/#live-demo"
+    },
+    "demo": {
+      "eyebrow": "Live demo",
+      "title": "Try a cited AI assistant before you talk to me",
+      "text": "Citewise answers developer questions from official documentation, and every answer links to the page it came from. Your assistant works the same way on your own docs, in its own deployment.",
+      "demoCta": "Open the Citewise demo",
+      "demoUrl": "https://citewise-mu.vercel.app",
+      "offerCta": "See the Docs Assistant Sprint",
+      "offerHref": "/docs-assistant"
+    },
+    "showAfterHero": ["demo"]
+  },
+  "navigation": {
+    "addFirst": [{ "label": "Docs Assistant", "href": "/docs-assistant" }]
+  },
+  "contact": {
+    "email": "hello@ojomoefosa.com"
+  }
+}

@@ -20,3 +20,4 @@ export const homeSchema = z.object({
 });
 export type HomeContent = z.infer<typeof homeSchema>;
 export const homeDefaults: HomeContent = homeSchema.parse(defaults);
+

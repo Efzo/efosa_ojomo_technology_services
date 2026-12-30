@@ -6,8 +6,11 @@ export const PUBLIC_CONTENT_TAG = "published-content-v1";
  * a temporary database outage never replaces a good entry with fallback content.
  * No timed expiry: publishing invalidates the data, even after long inactivity.
  */
+// Each deployment reads fresh, so content synced during the build shows at once.
+const deploymentRevision = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.COMMIT_REF ?? "local";
+
 export function publicRead<T>(key: string, read: () => Promise<T>): Promise<T> {
-  return unstable_cache(read, [PUBLIC_CONTENT_TAG, key], {
+  return unstable_cache(read, [PUBLIC_CONTENT_TAG, deploymentRevision, key], {
     tags: [PUBLIC_CONTENT_TAG],
     revalidate: false,
   })();
