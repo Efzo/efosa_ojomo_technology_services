@@ -17,6 +17,7 @@ import EngagementOverview from '@/components/home/EngagementOverview';
 import Differentiator from '@/components/home/Differentiator';
 import FAQ from '@/components/home/FAQ';
 import FinalCTA from '@/components/home/FinalCTA';
+import LiveDemo from '@/components/home/LiveDemo';
 import { getHomePageContent } from '@/lib/homepage';
 import { getPublicBlogPosts } from '@/lib/content';
 import { getCaseStudies } from '@/lib/case-studies';
@@ -39,6 +40,7 @@ export default async function HomePage() {
   const projectImage = featuredOverride ?? (featuredUrl ? { url: imageUrl(featuredUrl), alt: media?.altText || `${featured?.title} project screenshot` } : undefined);
   const sections = {
     hero: <><Hero content={content.hero} portrait={portrait} image={images.home} /><Trust logos={logos} label={content.hero.logosLabel} /></>,
+    demo: <LiveDemo content={content.demo} />,
     audiences: <AudiencePaths content={content.audiences} images={images} />,
     pillars: <ServicePillars content={content.pillars} />,
     problems: <section className="section-shell"><div className="section-inner grid gap-8 lg:grid-cols-[.7fr_1fr]"><h2 className="section-title">{content.problems.title}</h2><ol className="problem-list">{content.problems.items.map((item) => <li className="problem-item" key={item}><p className="text-slate-muted">{item}</p></li>)}</ol></div></section>,

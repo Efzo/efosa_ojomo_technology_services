@@ -7,6 +7,9 @@ import { homeDefaults, homeSchema, type HomeContent } from "@/lib/home-content";
 
 type Section = HomeContent["sections"][number];
 const homepageFieldLabels: Record<string, string> = {
+  "hero.secondaryHref": "Second button URL",
+  "demo.demoUrl": "Live demo link (https)",
+  "demo.offerHref": "Offer page URL",
   "hero.contactCta": "Contact button text",
   "hero.contactHref": "Contact button URL",
   "hero.logosLabel": "Logo strip heading (leave empty to hide)",

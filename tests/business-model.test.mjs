@@ -75,3 +75,17 @@ test('new audience-page cards reject unsafe destinations and allow editorial rem
     assert.equal(parsePageContent(slug, { ...content, items: [{ ...content.items[0], href: 'javascript:alert(1)' }] }).success, false);
   }
 });
+
+test('published homepages without the live demo section keep working and the demo link must be https', () => {
+  const { homeSchema } = load('src/lib/home-content.ts', { '@/data/homepage.json': home });
+  const older = structuredClone(home);
+  delete older.demo;
+  delete older.hero.secondaryHref;
+  older.sections = older.sections.filter((key) => key !== 'demo');
+  const parsed = homeSchema.parse(older);
+  assert.equal(parsed.hero.secondaryHref, '/services');
+  assert.equal(parsed.demo.demoUrl, home.demo.demoUrl);
+  assert.equal(parsed.sections.includes('demo'), false);
+  assert.equal(homeSchema.safeParse({ ...home, demo: { ...home.demo, demoUrl: 'http://citewise.test' } }).success, false);
+  assert.equal(homeSchema.safeParse({ ...home, demo: { ...home.demo, offerHref: '//evil.test' } }).success, false);
+});
