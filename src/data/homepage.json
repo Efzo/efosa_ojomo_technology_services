@@ -35,14 +35,14 @@
     "title": "Complex Problems. Intelligent Solutions."
   },
   "process": {
-    "title": "From Discovery to Production",
-    "subheadline": "Understand the problem, define the product strategy, design the architecture, build and validate the solution, deploy, measure performance, and continuously improve."
+    "title": "How a 3-week build works",
+    "subheadline": "You approve the sources, I build the assistant and test it against your real questions, and your team gets a working tool and a handover. Fixed scope and a fixed price, agreed before work starts."
   },
   "featured": {
     "cta": "Explore Case Study",
     "slug": "clinchdesk",
     "title": "ClinchDesk",
-    "category": "Featured Product & Engineering Case Study",
+    "category": "Proof: a support platform I co-founded and built",
     "description": "A multi-tenant, AI-powered customer support SaaS platform combining ticket management, intelligent knowledge systems, role-based access control, customer portals, SLA management, and AI-assisted support. ClinchDesk demonstrates the intersection of product strategy, software architecture, SaaS engineering, and applied artificial intelligence."
   },
   "engagements": {
@@ -50,8 +50,8 @@
     "subheadline": "Engage me for technical product leadership, AI solution development, custom software engineering, solution architecture, or strategic technology consulting. Each engagement is aligned with your business objectives and defined delivery outcomes."
   },
   "differentiator": {
-    "text": "I bridge the gap between business strategy and technical execution. By combining technical product management, software engineering, and applied AI, I help organizations identify the right problems, design scalable solutions, and deliver technology that creates measurable business value. My approach balances business objectives, user needs, technical feasibility, reliability, and long-term scalability.",
-    "title": "Where Product Thinking Meets Engineering Execution"
+    "text": "I'm Efosa Ojomo, an AI engineer and technical product manager with more than 8 years across software, cloud and AI, including Microsoft (through LTIMindtree) and Amazon. I co-founded MyClinchDesk and led its engineering, building a multi-tenant AI customer support platform, and I built Citewise, the cited assistant you can try above. You work with me directly, from the first call to handover.",
+    "title": "Who you'll work with"
   },
   "insights": {
     "title": "Perspectives on Product, Engineering & Artificial Intelligence"
@@ -59,65 +59,53 @@
   "faq": {
     "items": [
       {
-        "a": "I specialize in technical product management, AI engineering, software development, solution architecture, and strategic technology consulting. Engagements are tailored to your business objectives and technical requirements.",
-        "q": "What services do you provide?"
+        "q": "What exactly do I get?",
+        "a": "A private AI assistant connected to up to two of your sources, on one channel (a private web app, a website widget or Slack). It's tested against 50 of your real questions before launch, and you get handover documentation and a training call."
       },
       {
-        "a": "Yes. I can help with product discovery, requirements definition, technical architecture, MVP development, validation, and deployment planning.",
-        "q": "Can you help turn my startup idea into a software product?"
+        "q": "How much does it cost?",
+        "a": "$6,500 for the first 3 clients, half to start and half at launch. Model and hosting costs are billed at cost. More sources or integrations are quoted separately before any work starts."
       },
       {
-        "a": "Yes. I design and develop AI-powered solutions, including intelligent assistants, agentic workflows, retrieval-augmented generation systems, knowledge assistants, and business process automation.",
-        "q": "Can you build custom AI agents and AI-powered applications?"
+        "q": "Is our data safe?",
+        "a": "Each assistant runs in its own private setup, separate from every other client. It only reads the sources you approve, and your documents are never used to train AI models."
       },
       {
-        "a": "Yes. I work with founders and organizations that need experienced technical product leadership without immediately hiring a full-time product leader.",
-        "q": "Do you offer fractional technical product leadership?"
+        "q": "What if it doesn't know the answer?",
+        "a": "It says so and points to a person instead of guessing. You also see the questions it couldn't answer, so you know which documents to add or fix."
       },
       {
-        "a": "Yes. I can collaborate with engineering, product, design, data, and business teams to define requirements, design solutions, align stakeholders, and support technical delivery.",
-        "q": "Can you work with our existing engineering team?"
+        "q": "Which sources can it connect to?",
+        "a": "The most common are SharePoint, Word and PDF files, Google Drive, Confluence and help centres. If yours isn't listed, ask on the call."
       },
       {
-        "a": "Yes. I assess business objectives, existing workflows, data readiness, technical feasibility, implementation costs, and expected value before recommending an AI solution.",
-        "q": "Can you help us determine whether AI is right for our business?"
+        "q": "How long does it take?",
+        "a": "3 weeks from kickoff to launch."
       },
       {
-        "a": "Yes. Engagements can include architecture assessments, application modernization, system integrations, new feature development, and AI capability integration.",
-        "q": "Do you work on existing software applications?"
+        "q": "What happens after launch?",
+        "a": "You own your content and your deployment. Optional monthly care ($750 to $1,000) keeps the assistant tested and up to date as your documents change."
       },
       {
-        "a": "Engagements can be structured as defined projects, consulting engagements, milestone-based delivery, or fractional leadership retainers. The scope, deliverables, timelines, and responsibilities are agreed before work begins.",
-        "q": "How are engagements structured?"
-      },
-      {
-        "a": "Post-deployment engagements can include performance evaluation, product improvements, AI system monitoring, and continued engineering support within an agreed scope.",
-        "q": "Do you provide ongoing support after deployment?"
-      },
-      {
-        "a": "Book a discovery call to discuss your business objectives, technical requirements, challenges, and expected outcomes. We can then determine the appropriate engagement approach.",
-        "q": "How do we get started?"
+        "q": "How do we start?",
+        "a": "Book a free 20-minute call. You'll leave with a clear yes or no on fit and a rough plan, even if we don't work together."
       }
     ],
-    "title": "Frequently Asked Questions"
+    "title": "Questions people ask"
   },
   "finalCta": {
-    "cta": "Book a Discovery Call",
+    "cta": "Book a 20-minute call",
     "href": "/book",
-    "text": "Whether you are launching a new product, implementing AI, modernizing existing software, or looking for technical product leadership, let's discuss how to turn your objectives into actionable solutions.",
-    "title": "Let's Turn Your Next Idea Into Reality."
+    "text": "Book a 20-minute call. Bring one question your team keeps asking, and we'll talk through how an assistant would answer it.",
+    "title": "See it answer questions from your own documents"
   },
   "sections": [
     "hero",
     "demo",
     "useCases",
-    "audiences",
-    "pillars",
-    "problems",
     "process",
     "featured",
     "differentiator",
-    "engagements",
     "insights",
     "faq",
     "finalCta"

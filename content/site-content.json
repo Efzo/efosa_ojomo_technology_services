@@ -48,6 +48,66 @@
     "showAfterHero": [
       "demo",
       "useCases"
+    ],
+    "featured": {
+      "category": "Proof: a support platform I co-founded and built"
+    },
+    "process": {
+      "title": "How a 3-week build works",
+      "subheadline": "You approve the sources, I build the assistant and test it against your real questions, and your team gets a working tool and a handover. Fixed scope and a fixed price, agreed before work starts."
+    },
+    "differentiator": {
+      "title": "Who you'll work with",
+      "text": "I'm Efosa Ojomo, an AI engineer and technical product manager with more than 8 years across software, cloud and AI, including Microsoft (through LTIMindtree) and Amazon. I co-founded MyClinchDesk and led its engineering, building a multi-tenant AI customer support platform, and I built Citewise, the cited assistant you can try above. You work with me directly, from the first call to handover."
+    },
+    "faq": {
+      "title": "Questions people ask",
+      "items": [
+        {
+          "q": "What exactly do I get?",
+          "a": "A private AI assistant connected to up to two of your sources, on one channel (a private web app, a website widget or Slack). It's tested against 50 of your real questions before launch, and you get handover documentation and a training call."
+        },
+        {
+          "q": "How much does it cost?",
+          "a": "$6,500 for the first 3 clients, half to start and half at launch. Model and hosting costs are billed at cost. More sources or integrations are quoted separately before any work starts."
+        },
+        {
+          "q": "Is our data safe?",
+          "a": "Each assistant runs in its own private setup, separate from every other client. It only reads the sources you approve, and your documents are never used to train AI models."
+        },
+        {
+          "q": "What if it doesn't know the answer?",
+          "a": "It says so and points to a person instead of guessing. You also see the questions it couldn't answer, so you know which documents to add or fix."
+        },
+        {
+          "q": "Which sources can it connect to?",
+          "a": "The most common are SharePoint, Word and PDF files, Google Drive, Confluence and help centres. If yours isn't listed, ask on the call."
+        },
+        {
+          "q": "How long does it take?",
+          "a": "3 weeks from kickoff to launch."
+        },
+        {
+          "q": "What happens after launch?",
+          "a": "You own your content and your deployment. Optional monthly care ($750 to $1,000) keeps the assistant tested and up to date as your documents change."
+        },
+        {
+          "q": "How do we start?",
+          "a": "Book a free 20-minute call. You'll leave with a clear yes or no on fit and a rough plan, even if we don't work together."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "See it answer questions from your own documents",
+      "text": "Book a 20-minute call. Bring one question your team keeps asking, and we'll talk through how an assistant would answer it.",
+      "cta": "Book a 20-minute call",
+      "href": "/book"
+    },
+    "hideSections": [
+      "audiences",
+      "pillars",
+      "problems",
+      "engagements"
     ]
   },
   "navigation": {
@@ -60,5 +120,176 @@
   },
   "contact": {
     "email": "hello@ojomoefosa.com"
+  },
+  "pages": {
+    "book": {
+      "title": "Book a 20-minute call",
+      "description": "Tell me where your company's knowledge lives and which questions keep coming up. You'll leave with a clear yes or no on fit and a rough plan, even if we don't work together.",
+      "calendarText": "Pick a time",
+      "cards": [
+        {
+          "title": "Free, 20 minutes",
+          "description": "No preparation needed and no sales pressure."
+        },
+        {
+          "title": "Bring one real question",
+          "description": "The question your team keeps asking. We'll talk through how an assistant would answer it."
+        },
+        {
+          "title": "Leave with a plan",
+          "description": "Which sources to connect first, the timeline, and the fixed price."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Tell me about your knowledge problem",
+      "description": "Where does your team's knowledge live today, and what do people keep asking? I'll reply with whether a private AI assistant fits and what a 3-week build would look like. You can also email hello@ojomoefosa.com.",
+      "callDescription": "Skip the form and book a free 20-minute call instead.",
+      "callText": "Book a 20-minute call",
+      "note": "Share where your documents live (for example SharePoint, Google Drive or a help centre), roughly how many there are, and the questions people ask most."
+    },
+    "portfolio": {
+      "description": "Working products I've designed and built end to end. Try Citewise to see how a cited assistant answers questions, and read the case studies for the problem and architecture behind each one."
+    },
+    "about": {
+      "headline": "About Efosa Ojomo",
+      "tagline": "I turn scattered company knowledge into a private AI assistant your team can ask.",
+      "introductionHeading": "Your team's answers are already written down. They're just hard to find.",
+      "introduction": [
+        "Most companies already have the answers their teams need. They're spread across SharePoint, Word files, wikis, help centres and shared drives, so people ask a colleague or give up.",
+        "I connect those sources into one private AI assistant. Anyone on your team can ask a question in plain language and get an answer with a link to the document it came from. When the documents don't cover it, the assistant says so instead of guessing.",
+        "I work with SaaS support teams, law firms, and engineering and operations teams, on a fixed scope and a fixed price."
+      ],
+      "promise": "You keep your documents where they are. Your team gets the answers.",
+      "founderRole": "AI Engineer & Technical Product Manager",
+      "bio": [
+        "I'm Efosa Ojomo, an AI engineer and technical product manager based in Austin, Texas, with more than 8 years across software engineering, cloud, product management and AI.",
+        "I've worked on enterprise platforms at Microsoft, as a technical program manager for Azure through LTIMindtree, and at Amazon.",
+        "I co-founded MyClinchDesk and led its engineering as CTO, building a multi-tenant customer support platform with AI-assisted ticketing.",
+        "I built Citewise, a public assistant that answers questions from official documentation and links every answer to its source. It's the same approach I use for client assistants.",
+        "You work with me directly, from the first call to handover."
+      ],
+      "expertiseHeading": "What I do",
+      "expertise": [
+        "Private AI assistants over company documents",
+        "Connecting SharePoint, Google Drive, Confluence and help centres",
+        "Cited answers and accuracy testing",
+        "Customer support systems",
+        "Technical product management"
+      ],
+      "audiences": {
+        "heading": "Who I help",
+        "cards": [
+          {
+            "title": "SaaS support teams",
+            "body": [
+              "Your team answers the same questions every week, and the answers are already in your docs and help centre.",
+              "An assistant gives customers and agents a cited answer in seconds, and sends anything it can't back up to a person."
+            ]
+          },
+          {
+            "title": "Law firms",
+            "body": [
+              "Precedents, policies and past matters are spread across folders and systems.",
+              "An assistant helps your team find what was agreed and where it's written, with a link to the document, in a private setup that only reads what you approve."
+            ]
+          },
+          {
+            "title": "Engineering and operations teams",
+            "body": [
+              "Runbooks, design docs and procedures live in Confluence, SharePoint and shared drives.",
+              "An assistant gives engineers and operators the right procedure fast, with the source attached."
+            ]
+          }
+        ]
+      },
+      "capabilities": {
+        "heading": "What you get",
+        "cards": [
+          {
+            "title": "Your sources connected",
+            "description": "Up to two sources in the first build, such as SharePoint, Word and PDF files, Google Drive, Confluence or a help centre."
+          },
+          {
+            "title": "Answers with sources",
+            "description": "Every answer links to the document it came from, and questions it can't back up go to a person."
+          },
+          {
+            "title": "Tested before launch",
+            "description": "A 50-question test set built from your real questions, with a measured pass rate."
+          },
+          {
+            "title": "One place to ask",
+            "description": "A private web app, a website widget or Slack."
+          },
+          {
+            "title": "Handover",
+            "description": "Documentation and a training call so your team can run it."
+          },
+          {
+            "title": "Optional monthly care",
+            "description": "Re-testing and updates as your documents change."
+          }
+        ]
+      },
+      "pedigreeHeading": "Why work with me",
+      "pedigree": [
+        {
+          "title": "Proof you can try first.",
+          "desc": "Citewise is live. You can see how a cited assistant behaves before we talk."
+        },
+        {
+          "title": "Answers you can check.",
+          "desc": "Every answer links to its source, and the assistant is tested against your real questions before launch."
+        },
+        {
+          "title": "Your data stays yours.",
+          "desc": "Each assistant runs in its own private setup, only reads what you approve, and your documents are never used to train AI models."
+        },
+        {
+          "title": "Fixed scope, fixed price.",
+          "desc": "You know what you get, when, and what it costs before any work starts."
+        },
+        {
+          "title": "Support after launch.",
+          "desc": "Optional monthly care keeps it accurate as your documents change."
+        }
+      ],
+      "approach": {
+        "heading": "How it works",
+        "tagline": "Connect. Build. Test. Launch.",
+        "steps": [
+          {
+            "step": "01",
+            "title": "Agree the questions and sources",
+            "description": "In week 1 we pick the questions that matter most and connect the sources you approve."
+          },
+          {
+            "step": "02",
+            "title": "Build",
+            "description": "I build the assistant on your documents in its own private setup."
+          },
+          {
+            "step": "03",
+            "title": "Test",
+            "description": "I run it against 50 of your real questions and fix what it gets wrong."
+          },
+          {
+            "step": "04",
+            "title": "Launch and hand over",
+            "description": "In week 3 it goes live on your chosen channel, and your team gets documentation and a training call."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Let's see what your documents can answer",
+        "description": "Book a 20-minute call. Bring one question your team keeps asking, and you'll leave with a clear yes or no on fit and a rough plan.",
+        "primaryText": "Book a 20-minute call",
+        "primaryUrl": "/book",
+        "secondaryText": "See the offer",
+        "secondaryUrl": "/docs-assistant"
+      },
+      "signature": "Efosa Ojomo: your company's knowledge, answered in one question."
+    }
   }
 }

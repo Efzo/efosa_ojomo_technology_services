@@ -3,8 +3,18 @@
 // so anything the file doesn't mention stays as it was edited in the admin.
 import { createHash } from "node:crypto";
 
+const sectionListKeys = new Set(["showAfterHero", "hideSections"]);
+export const syncedPageSlugs = ["about", "book", "contact", "portfolio"];
 const internalPath = /^\/(?!\/)[^\s\\]*$/;
 const textFields = (object) => Object.entries(object ?? {}).every(([, value]) => typeof value === "string" && value.trim().length > 0);
+
+const filled = (value) => typeof value === "string" ? value.trim().length > 0 : Array.isArray(value) ? value.length > 0 && value.every(filled) : value && typeof value === "object" ? Object.values(value).every((inner) => typeof inner !== "string" || inner.trim().length > 0 || inner === "") : true;
+
+/** Applies the file's fields to one stored managed page's content. */
+export function mergePage(current, patch) {
+  if (!current || typeof current !== "object" || Array.isArray(current) || !patch) return current;
+  return { ...current, ...structuredClone(patch) };
+}
 
 export function contentHash(text) {
   return createHash("sha256").update(text).digest("hex");
@@ -26,6 +36,12 @@ export function validateSiteContent(content) {
     if (!Array.isArray(cards) || !cards.length || !cards.every((card) => textFields(card) && card.title && card.question)) problems.push("homepage.useCases.cards need a title and a question");
     if (!Array.isArray(sources) || !sources.every((source) => typeof source === "string" && source.trim())) problems.push("homepage.useCases.sources must be a list of names");
   }
+  if ((home.hideSections ?? []).includes("hero")) problems.push("homepage.hideSections can't hide the hero");
+  for (const [slug, patch] of Object.entries(content.pages ?? {})) {
+    if (!syncedPageSlugs.includes(slug)) problems.push(`pages.${slug} isn't a page the sync updates`);
+    else if (!patch || typeof patch !== "object" || Array.isArray(patch) || !Object.keys(patch).length) problems.push(`pages.${slug} must list fields to change`);
+    else if (!Object.values(patch).every(filled)) problems.push(`pages.${slug} has an empty field`);
+  }
   for (const item of content.navigation?.addFirst ?? []) if (!item?.label?.trim() || !internalPath.test(item?.href ?? "")) problems.push("navigation.addFirst items need a label and a site path");
   if (content.contact?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.contact.email)) problems.push("contact.email must be an email address");
   return problems;
@@ -35,10 +51,11 @@ export function validateSiteContent(content) {
 export function mergeHomepage(current, patch) {
   if (!current || typeof current !== "object" || !patch) return current;
   const next = { ...current };
-  if (patch.hero) next.hero = { ...current.hero, ...patch.hero };
-  // Other sections the file lists (demo, useCases) replace the stored ones whole.
+  // Each section object the file lists is merged field by field; a field the
+  // file gives (text, or a whole list such as FAQ items) replaces the stored one.
   for (const [key, value] of Object.entries(patch)) {
-    if (key !== "hero" && key !== "showAfterHero" && value && typeof value === "object") next[key] = structuredClone(value);
+    if (sectionListKeys.has(key) || !value || typeof value !== "object" || Array.isArray(value)) continue;
+    next[key] = { ...(current[key] && typeof current[key] === "object" ? current[key] : {}), ...structuredClone(value) };
   }
   // Each listed section goes after the one before it in the list (the first after
   // the hero), but only if it's hidden; a section already shown keeps its place.
@@ -51,7 +68,7 @@ export function mergeHomepage(current, patch) {
     }
     anchor = key;
   }
-  next.sections = sections;
+  next.sections = sections.filter((key) => key === "hero" || !(patch.hideSections ?? []).includes(key));
   return next;
 }
 

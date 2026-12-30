@@ -6,8 +6,10 @@ When a production build finishes (`VERCEL_ENV=production` or Netlify `CONTEXT=pr
 
 What it writes:
 
-- **homepage.hero / homepage.demo:** merged into the published homepage and the homepage editor's draft. Fields the file leaves out keep their admin values.
-- **homepage.showAfterHero:** sections to show right after the hero, added only if they are hidden. A section you've moved elsewhere stays where it is.
+- **homepage sections (hero, demo, useCases, faq and so on):** merged field by field into the published homepage and the homepage editor's draft. Fields the file leaves out keep their admin values; a list the file gives (such as FAQ items) replaces the stored list.
+- **homepage.showAfterHero:** sections to show, each after the one before it in the list (the first after the hero), added only if they're hidden. A section you've moved elsewhere stays where it is.
+- **homepage.hideSections:** sections to hide. You can show one again in the admin; it stays shown until the file changes again.
+- **pages (about, book, contact, portfolio):** fields merged into the page's published content and its editor draft. Anything the file leaves out, such as the booking link, keeps its admin value.
 - **navigation.addFirst:** links added to the front of the saved menu if they're missing.
 - **contact.email:** the public contact email (footer and contact page).
 
