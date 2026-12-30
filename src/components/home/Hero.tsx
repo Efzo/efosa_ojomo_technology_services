@@ -5,7 +5,7 @@ import SiteImage from "@/components/SiteImage";
 import type { PageImage } from "@/lib/site-appearance";
 
 interface HeroProps {
-  content: { title: string; subheadline: string; primaryCta: string; primaryHref?: string; secondaryCta: string; contactCta?: string; contactHref?: string; eyebrow: string; portraitCaption: string };
+  content: { title: string; subheadline: string; primaryCta: string; primaryHref?: string; secondaryCta: string; secondaryHref?: string; contactCta?: string; contactHref?: string; eyebrow: string; portraitCaption: string };
   image?: PageImage;
   portrait?: { url: string; alt: string };
 }
@@ -21,7 +21,7 @@ export default function Hero({ content, portrait, image }: HeroProps) {
         <p className="hero-intro">{content.subheadline}</p>
         <div className="hero-actions flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link href={content.primaryHref ?? "/book"} className="btn-primary">{content.primaryCta}<span aria-hidden="true">↗</span></Link>
-          <Link href="/services" className="editorial-link">{content.secondaryCta}</Link>
+          <Link href={content.secondaryHref ?? "/services"} className="editorial-link">{content.secondaryCta}</Link>
           <Link href={content.contactHref ?? "/contact"} className="editorial-link">{content.contactCta ?? "Contact"}</Link>
         </div>
       </div>

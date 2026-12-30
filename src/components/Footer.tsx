@@ -15,8 +15,9 @@ const audienceLinks = [
   { href: "/for-enterprises", title: "Enterprises & Technology Teams" },
 ];
 
-const Footer = ({ settings, description, services }: {
+const Footer = ({ settings, description, services, email }: {
   settings?: FooterSettings;
+  email?: string;
   description?: string;
   services?: { title: string; slug: string }[];
 }) => {
@@ -70,6 +71,7 @@ const Footer = ({ settings, description, services }: {
                 Articles
               </Link>
             </div>
+            {email && <a href={`mailto:${email}`} className="mt-4 inline-block text-sm text-slate-muted hover:text-electric transition-colors">{email}</a>}
           </div>
           
           <div>

@@ -1,15 +1,16 @@
 {
   "hero": {
-    "title": "Where Product strategy meets technology execution",
-    "subheadline": "I combine product strategy, AI engineering, and Solution architecture to help organization build scalable products and transform business operations",
-    "primaryCta": "Book a Discovery Call",
+    "title": "A cited AI assistant on your docs, live in 3 weeks",
+    "subheadline": "For SaaS and dev-tool teams tired of answering the same support questions. Fixed scope, fixed price, and every answer links to its source.",
+    "primaryCta": "Book a 20-minute call",
     "primaryHref": "/book",
-    "secondaryCta": "Explore Services",
+    "secondaryCta": "Try a live demo",
     "contactCta": "Contact",
     "contactHref": "/contact",
     "eyebrow": "Technical Product Management & AI Engineering",
     "portraitCaption": "Efosa Ojomo · Your technology partner",
-    "logosLabel": "Where I've worked and built"
+    "logosLabel": "Where I've worked and built",
+    "secondaryHref": "/#live-demo"
   },
   "pillars": {
     "title": "Core Areas of Expertise",
@@ -108,6 +109,7 @@
   },
   "sections": [
     "hero",
+    "demo",
     "audiences",
     "pillars",
     "problems",
@@ -142,5 +144,14 @@
     ],
     "title": "Who I Work With",
     "subheadline": "Partnering with ambitious founders, growing businesses, and technology teams to build meaningful products and solve complex business challenges."
+  },
+  "demo": {
+    "eyebrow": "Live demo",
+    "title": "Try a cited AI assistant before you talk to me",
+    "text": "Citewise answers developer questions from official documentation, and every answer links to the page it came from. Your assistant works the same way on your own docs, in its own deployment.",
+    "demoCta": "Open the Citewise demo",
+    "demoUrl": "https://citewise-mu.vercel.app",
+    "offerCta": "See the Docs Assistant Sprint",
+    "offerHref": "/docs-assistant"
   }
 }

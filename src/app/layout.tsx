@@ -5,7 +5,7 @@ import "./public-design.css";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { getManagedServices } from "@/lib/services";
 import PublicChrome from "@/components/PublicChrome";
-import { getFooterSettings, getNavigationItems, getSeoSettings } from "@/lib/site-settings";
+import { getContactDetails, getFooterSettings, getNavigationItems, getSeoSettings } from "@/lib/site-settings";
 
 const inter = localFont({ src: "../../public/fonts/InterVariable.woff2", variable: "--font-inter", weight: "100 900", style: "normal", display: "swap", fallback: ["Arial", "sans-serif"], adjustFontFallback: "Arial" });
 
@@ -50,13 +50,13 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [footerSettings, navigationItems, seo, services] = await Promise.all([getFooterSettings(), getNavigationItems(), getSeoSettings(), getManagedServices()]);
+  const [footerSettings, navigationItems, seo, services, contact] = await Promise.all([getFooterSettings(), getNavigationItems(), getSeoSettings(), getManagedServices(), getContactDetails().catch(() => ({ email: "", availability: "" }))]);
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased bg-midnight text-platinum">
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var d=document.documentElement.dataset,t=localStorage.getItem('site-theme');if(t==='light'||t==='dark'){d.theme=t;d.publicTheme=t;}else if(window.matchMedia('(prefers-color-scheme: light)').matches){d.theme='light';}}catch(e){}})();` }} />
         <GoogleAnalytics />
-        <PublicChrome footerSettings={footerSettings} navigationItems={navigationItems} description={seo.description} services={services.map(({ title, slug }) => ({ title, slug }))}>{children}</PublicChrome>
+        <PublicChrome footerSettings={footerSettings} navigationItems={navigationItems} description={seo.description} services={services.map(({ title, slug }) => ({ title, slug }))} contactEmail={contact.email || undefined}>{children}</PublicChrome>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
