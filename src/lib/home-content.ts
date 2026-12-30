@@ -21,13 +21,3 @@ export const homeSchema = z.object({
 export type HomeContent = z.infer<typeof homeSchema>;
 export const homeDefaults: HomeContent = homeSchema.parse(defaults);
 
-// Fills only the hero copy and buttons and turns on the live demo under the hero.
-export function applyOfferCopy(current: HomeContent): HomeContent {
-  const { title, subheadline, primaryCta, primaryHref, secondaryCta, secondaryHref } = homeDefaults.hero;
-  return {
-    ...current,
-    hero: { ...current.hero, title, subheadline, primaryCta, primaryHref, secondaryCta, secondaryHref },
-    demo: current.demo ?? homeDefaults.demo,
-    sections: ["hero", "demo", ...current.sections.filter((key) => key !== "hero" && key !== "demo")],
-  };
-}

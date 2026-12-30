@@ -116,7 +116,7 @@ test('saved CMS offers and navigation are read without replacing custom content'
     settings.setDemoSiteSetting(pricing.pricingCatalogKey, '[]');
     assert.deepEqual(await settings.getPricingPlans(), []);
     settings.setDemoSiteSetting('navigation.items', JSON.stringify([{ label: 'My custom page', href: '/about' }, { label: 'Old pricing', href: '/pricing' }, { label: 'Engagements', href: '/engagements' }]));
-    assert.deepEqual(await settings.getNavigationItems(), [{ label: 'Docs Assistant', href: '/docs-assistant' }, { label: 'My custom page', href: '/about' }, { label: 'Engagements & Pricing', href: '/engagements' }]);
+    assert.deepEqual(await settings.getNavigationItems(), [{ label: 'My custom page', href: '/about' }, { label: 'Engagements & Pricing', href: '/engagements' }]);
   } finally { process.env = original; }
 });
 

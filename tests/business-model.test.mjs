@@ -90,14 +90,3 @@ test('published homepages without the live demo section keep working and the dem
   assert.equal(homeSchema.safeParse({ ...home, demo: { ...home.demo, offerHref: '//evil.test' } }).success, false);
 });
 
-test('applying the offer copy changes only the hero copy and buttons and shows the demo under the hero', () => {
-  const content = load('src/lib/home-content.ts', { '@/data/homepage.json': home });
-  const older = content.homeSchema.parse({ ...structuredClone(home), sections: ['hero', 'faq', 'finalCta'], hero: { ...home.hero, title: 'Old title', eyebrow: 'Keep me' } });
-  const applied = content.applyOfferCopy(older);
-  assert.equal(applied.hero.title, home.hero.title);
-  assert.equal(applied.hero.secondaryHref, home.hero.secondaryHref);
-  assert.equal(applied.hero.eyebrow, 'Keep me');
-  assert.deepEqual(applied.sections, ['hero', 'demo', 'faq', 'finalCta']);
-  assert.deepEqual(applied.faq, older.faq);
-  assert.equal(content.homeSchema.safeParse(applied).success, true);
-});

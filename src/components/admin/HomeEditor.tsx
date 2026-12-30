@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, History } from "lucide-react";
-import { applyOfferCopy, homeDefaults, homeSchema, type HomeContent } from "@/lib/home-content";
+import { homeDefaults, homeSchema, type HomeContent } from "@/lib/home-content";
 
 type Section = HomeContent["sections"][number];
 const homepageFieldLabels: Record<string, string> = {
@@ -147,7 +147,6 @@ export default function HomeEditor({ page, versions }: {
     </div>
     {savedRecovery && !recoveryDismissed && <button className="btn-secondary" disabled={busy} onClick={restoreEdits}>Restore unsaved homepage edits</button>}
     <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Default homepage</h2><p className="text-slate-muted">Load the built-in homepage (product management and AI engineering positioning) into this form. The site also shows this version if the database is unavailable. Review and preview before publishing.</p><button className="btn-secondary" disabled={busy} onClick={() => { if (confirm("Replace this form with the default homepage? Published content stays unchanged until you publish.")) { setContent(structuredClone(homeDefaults)); setMetaTitle(defaultMetaTitle); setMetaDescription(homeDefaults.hero.subheadline); setMessage("Default homepage loaded. Review, save a draft, or preview before publishing."); } }}>Load default homepage</button></section>
-    <section className="glass-panel p-6 space-y-4"><h2 className="text-xl font-bold">Docs Assistant offer</h2><p className="text-slate-muted">Put the Docs Assistant Sprint offer in the hero and show the Citewise live demo right under it. Only the hero text, its two buttons, and the demo section change. Review the form, then save and publish.</p><button className="btn-secondary" disabled={busy} onClick={() => { setContent((current) => applyOfferCopy(current)); setMessage("Offer copy applied to the form. Review it, then Save and publish."); }}>Apply offer copy</button></section>
     <label className="block">SEO title<input className={inputClass} value={metaTitle} onChange={(event) => setMetaTitle(event.target.value)} /></label>
     <label className="block">SEO description<textarea className={inputClass} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} /></label>
     <section className="glass-panel p-6 space-y-4">
